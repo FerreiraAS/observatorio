@@ -537,8 +537,24 @@ dados_anual_completo <- dados_modelo %>%
     `Total da produção` = `Total da produção`
   )
 
+ajustar_modelo_exposicoes <- function(formula, data) {
+  # Preserve a amostra da fórmula original antes de verificar a variação.
+  amostra <- stats::model.frame(formula, data, na.action = stats::na.omit,
+                                drop.unused.levels = TRUE)
+  if (!nrow(amostra)) return(NULL)
+
+  preditores <- amostra[-1]
+  variam <- vapply(preditores, function(x) length(unique(x)) > 1L, logical(1))
+  if (!any(variam)) return(NULL)
+  if (!all(variam)) {
+    formula <- stats::reformulate(names(preditores)[variam], response = formula[[2L]])
+  }
+  modelo <- stats::lm(formula, data = amostra)
+  modelo$sem_variacao <- names(preditores)[!variam]
+  modelo
+}
+
 media_marginal_linear <- function(modelo, variavel) {
-  moldura <- stats::model.frame(modelo)
   tabela_vazia <- data.frame(
     Categoria = character(),
     n = integer(),
@@ -546,6 +562,8 @@ media_marginal_linear <- function(modelo, variavel) {
     IC_inferior = numeric(),
     IC_superior = numeric()
   )
+  if (is.null(modelo)) return(tabela_vazia)
+  moldura <- stats::model.frame(modelo)
   if (!variavel %in% names(moldura)) return(tabela_vazia)
   if (is.character(moldura[[variavel]])) {
     moldura[[variavel]] <- factor(moldura[[variavel]])
@@ -595,6 +613,19 @@ mostrar_modelos_exposicoes <- function(modelo_bruto, modelo_ajustado, legenda) {
     sexo = "Sexo"
   )
   formatar <- function(x) ifelse(is.finite(x), sprintf("%.3f", x), "Não estimável")
+
+  rotulos <- c(fatores, idade_defesa = "Idade na defesa", total_docentes = "Docentes",
+               total_discentes = "Discentes", idade_programa = "Idade do Programa")
+  informar_omissoes <- function(modelo, nome) {
+    if (is.null(modelo)) {
+      cat("Modelo", nome, "não estimável por falta de casos completos ou de variação nos preditores.\n\n")
+    } else if (length(modelo$sem_variacao)) {
+      cat("Modelo", nome, "sem", paste(rotulos[modelo$sem_variacao], collapse = ", "),
+          "por falta de variação nos casos completos.\n\n")
+    }
+  }
+  informar_omissoes(modelo_bruto, "bruto")
+  informar_omissoes(modelo_ajustado, "ajustado")
 
   tabelas_medias <- lapply(names(fatores), function(variavel) {
     medias_brutas <- media_marginal_linear(modelo_bruto, variavel)
@@ -901,11 +932,11 @@ cat("Os modelos usam uma observação por TCC. Para Linha de Pesquisa, Nível e 
 
 ```{r modelo-exposicoes-titulacao, eval = all(has.sucupira.files), echo = FALSE, warning = FALSE, message = FALSE, results = 'asis'}
 cat("### **Tempo para titulação (meses)**\n\n")
-modelo_titulacao_exposicoes_bruto <- stats::lm(
+modelo_titulacao_exposicoes_bruto <- ajustar_modelo_exposicoes(
   tempo_titulacao_meses ~ linha_pesquisa + nivel + idade_defesa + sexo,
   data = dados_modelo_tcc
 )
-modelo_titulacao_exposicoes_ajustado <- stats::lm(
+modelo_titulacao_exposicoes_ajustado <- ajustar_modelo_exposicoes(
   tempo_titulacao_meses ~ linha_pesquisa + nivel + idade_defesa + sexo + total_docentes + total_discentes + idade_programa,
   data = dados_modelo_tcc
 )
@@ -921,11 +952,11 @@ if (knitr::is_latex_output()) cat("\\clearpage\n")
 cat("### **Tempo para publicação (meses)**\n\n")
 dados_publicacao_modelo <- dados_modelo_tcc %>% dplyr::filter(!is.na(tempo_publicacao_meses))
 if (nrow(dados_publicacao_modelo) > 3) {
-  modelo_publicacao_exposicoes_bruto <- stats::lm(
+  modelo_publicacao_exposicoes_bruto <- ajustar_modelo_exposicoes(
     tempo_publicacao_meses ~ linha_pesquisa + nivel + idade_defesa + sexo,
     data = dados_publicacao_modelo
   )
-  modelo_publicacao_exposicoes_ajustado <- stats::lm(
+  modelo_publicacao_exposicoes_ajustado <- ajustar_modelo_exposicoes(
     tempo_publicacao_meses ~ linha_pesquisa + nivel + idade_defesa + sexo + total_docentes + total_discentes + idade_programa,
     data = dados_publicacao_modelo
   )
@@ -942,11 +973,11 @@ if (knitr::is_latex_output()) cat("\\clearpage\n")
 
 ```{r modelo-exposicoes-artigos, eval = all(has.sucupira.files), echo = FALSE, warning = FALSE, message = FALSE, results = 'asis'}
 cat("### **Total de artigos**\n\n")
-modelo_artigos_exposicoes_bruto <- stats::lm(
+modelo_artigos_exposicoes_bruto <- ajustar_modelo_exposicoes(
   `Total de artigos` ~ linha_pesquisa + nivel + idade_defesa + sexo,
   data = dados_modelo_tcc
 )
-modelo_artigos_exposicoes_ajustado <- stats::lm(
+modelo_artigos_exposicoes_ajustado <- ajustar_modelo_exposicoes(
   `Total de artigos` ~ linha_pesquisa + nivel + idade_defesa + sexo + total_docentes + total_discentes + idade_programa,
   data = dados_modelo_tcc
 )
@@ -960,11 +991,11 @@ if (knitr::is_latex_output()) cat("\\clearpage\n")
 
 ```{r modelo-exposicoes-producao, eval = all(has.sucupira.files), echo = FALSE, warning = FALSE, message = FALSE, results = 'asis'}
 cat("### **Total da produção**\n\n")
-modelo_producao_exposicoes_bruto <- stats::lm(
+modelo_producao_exposicoes_bruto <- ajustar_modelo_exposicoes(
   `Total da produção` ~ linha_pesquisa + nivel + idade_defesa + sexo,
   data = dados_modelo_tcc
 )
-modelo_producao_exposicoes_ajustado <- stats::lm(
+modelo_producao_exposicoes_ajustado <- ajustar_modelo_exposicoes(
   `Total da produção` ~ linha_pesquisa + nivel + idade_defesa + sexo + total_docentes + total_discentes + idade_programa,
   data = dados_modelo_tcc
 )
@@ -980,11 +1011,11 @@ if (knitr::is_latex_output()) cat("\\clearpage\n")
 cat("### **SJR do periódico**\n\n")
 dados_sjr_modelo <- dados_modelo_tcc %>% dplyr::filter(is.finite(`SJR do periódico`))
 if (nrow(dados_sjr_modelo) > 3) {
-  modelo_sjr_exposicoes_bruto <- stats::lm(
+  modelo_sjr_exposicoes_bruto <- ajustar_modelo_exposicoes(
     `SJR do periódico` ~ linha_pesquisa + nivel + idade_defesa + sexo,
     data = dados_sjr_modelo
   )
-  modelo_sjr_exposicoes_ajustado <- stats::lm(
+  modelo_sjr_exposicoes_ajustado <- ajustar_modelo_exposicoes(
     `SJR do periódico` ~ linha_pesquisa + nivel + idade_defesa + sexo + total_docentes + total_discentes + idade_programa,
     data = dados_sjr_modelo
   )
@@ -1003,11 +1034,11 @@ if (knitr::is_latex_output()) cat("\\clearpage\n")
 cat("### **Altmetric do artigo**\n\n")
 dados_altmetric_modelo <- dados_modelo_tcc %>% dplyr::filter(is.finite(Altmetric))
 if (nrow(dados_altmetric_modelo) > 3) {
-  modelo_altmetric_exposicoes_bruto <- stats::lm(
+  modelo_altmetric_exposicoes_bruto <- ajustar_modelo_exposicoes(
     Altmetric ~ linha_pesquisa + nivel + idade_defesa + sexo,
     data = dados_altmetric_modelo
   )
-  modelo_altmetric_exposicoes_ajustado <- stats::lm(
+  modelo_altmetric_exposicoes_ajustado <- ajustar_modelo_exposicoes(
     Altmetric ~ linha_pesquisa + nivel + idade_defesa + sexo + total_docentes + total_discentes + idade_programa,
     data = dados_altmetric_modelo
   )
@@ -1026,11 +1057,11 @@ if (knitr::is_latex_output()) cat("\\clearpage\n")
 cat("### **Citações**\n\n")
 dados_citacoes_modelo <- dados_modelo_tcc %>% dplyr::filter(is.finite(Citações))
 if (nrow(dados_citacoes_modelo) > 3) {
-  modelo_citacoes_exposicoes_bruto <- stats::lm(
+  modelo_citacoes_exposicoes_bruto <- ajustar_modelo_exposicoes(
     Citações ~ linha_pesquisa + nivel + idade_defesa + sexo,
     data = dados_citacoes_modelo
   )
-  modelo_citacoes_exposicoes_ajustado <- stats::lm(
+  modelo_citacoes_exposicoes_ajustado <- ajustar_modelo_exposicoes(
     Citações ~ linha_pesquisa + nivel + idade_defesa + sexo + total_docentes + total_discentes + idade_programa,
     data = dados_citacoes_modelo
   )
