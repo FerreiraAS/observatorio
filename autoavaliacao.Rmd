@@ -149,6 +149,53 @@ docentes.quadrienio <- docentes.quadrienio[!duplicated(docentes.quadrienio),]
 
 # to title case
 docentes.quadrienio <- sort(tools::toTitleCase(tolower(docentes.quadrienio)))
+
+# Lista de docentes vinculados em cada ano do quadriênio.
+docentes.vinculados.por.ano <- lapply(as.character(quadrienal.vigente), function(ano) {
+  dados.ano <- sucupira.list[[ano]]
+  if (is.null(dados.ano) || !"Nome Docente" %in% names(dados.ano)) {
+    return(character(0))
+  }
+  nomes <- dados.ano$`Nome Docente`
+  nomes <- nomes[!is.na(nomes)]
+  unique(tools::toTitleCase(tolower(nomes)))
+})
+names(docentes.vinculados.por.ano) <- as.character(quadrienal.vigente)
+
+# Troca zeros por traços apenas para docentes sem vínculo no ano da coluna.
+# As contagens continuam calculadas a partir dos registros efetivamente existentes.
+marcar_docente_sem_vinculo <- function(tabela, anos.colunas = quadrienal.vigente) {
+  if (!inherits(tabela, "gtsummary") || is.null(tabela$table_body)) {
+    return(tabela)
+  }
+
+  gtsummary::modify_table_body(tabela, function(table_body) {
+    for (j in seq_along(anos.colunas)) {
+      coluna.stat <- paste0("stat_", j)
+      ano.coluna <- regmatches(
+        as.character(anos.colunas[j]),
+        regexpr("[0-9]{4}", as.character(anos.colunas[j]))
+      )
+
+      if (!coluna.stat %in% names(table_body) || length(ano.coluna) == 0) {
+        next
+      }
+
+      docentes.ano <- docentes.vinculados.por.ano[[ano.coluna]]
+      if (is.null(docentes.ano)) {
+        next
+      }
+
+      linha.docente <- table_body$row_type == "level" &
+        table_body$label %in% unique(unlist(docentes.vinculados.por.ano))
+      sem.vinculo <- linha.docente & !(table_body$label %in% docentes.ano)
+      valor.zero <- !is.na(table_body[[coluna.stat]]) &
+        as.character(table_body[[coluna.stat]]) == "0"
+      table_body[[coluna.stat]][sem.vinculo & valor.zero] <- "-"
+    }
+    table_body
+  })
+}
 ```
 
 ```{r cover-one, echo = FALSE, include = FALSE, eval = all(render_document, knitr::is_html_output())}
@@ -228,7 +275,8 @@ for (j in 1:length(abas)) {
       format = ifelse(knitr::is_html_output(), "html", "latex"),
       booktabs = TRUE,
       linesep = "",
-      caption = ifelse(knitr::is_html_output(), "", abas[j])
+      caption = ifelse(knitr::is_html_output(), "", abas[j]),
+      label = paste0("avaliacao-capes-", j)
     ) %>% kableExtra::kable_styling(
       bootstrap_options = c("striped", "hover", "condensed", "responsive"),
       latex_options = c("striped", "repeat_header", "HOLD_position"),
@@ -487,7 +535,7 @@ if (knitr::is_html_output() && !sjmisc::is_empty(summ.df)) {
     format = "html",
     booktabs = TRUE,
     linesep = "",
-    caption = "Prenchimento do Coleta - Quantidade de dados por aba, por ano"
+    caption = "Preenchimento do Coleta - Quantidade de dados por aba, por ano"
   ) %>% kableExtra::kable_styling(
     bootstrap_options = c("striped", "hover", "condensed", "responsive"),
     full_width = TRUE,
@@ -509,7 +557,7 @@ if (knitr::is_html_output() && !sjmisc::is_empty(summ.df)) {
     summ.df,
     width = c(0.60, rep(0.40/(length(quadrienal.vigente)), times = length(quadrienal.vigente)))*(21-3-3),
     align = "l",
-    caption = ifelse(knitr::is_html_output(), "", "Prenchimento do Coleta - Quantidade de dados por aba, por ano"),
+    caption = ifelse(knitr::is_html_output(), "", "Preenchimento do Coleta - Quantidade de dados por aba, por ano"),
     notes = list(
       "\\textbf{Fontes}: \\textbf{\\href{https://sucupira.capes.gov.br}{Plataforma Sucupira}}"
     )
@@ -4123,7 +4171,8 @@ if(!sjmisc::is_empty(table.doc.long)){
     ) %>%
     gtsummary::modify_header(label = "Estabilidade do corpo docente permanente", stat_0 = "Atuação externa") %>%
     gtsummary::modify_footnote(gtsummary::all_stat_cols() ~ NA) %>%
-    gtsummary::bold_labels() 
+    gtsummary::bold_labels() %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.doc.gt.1 <- list()
 }
@@ -4674,7 +4723,8 @@ if(!sjmisc::is_empty(table.cap.aux)) {
     ) %>%
     gtsummary::modify_column_hide(columns = paste0("stat_", as.character(length(
       quadrienal.vigente
-    ) + 1)))
+    ) + 1))) %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.cap.aux.gt <- list()
 }
@@ -4812,7 +4862,8 @@ if(!sjmisc::is_empty(table.cap.bolsa)) {
     ) %>%
     gtsummary::modify_column_hide(columns = paste0("stat_", as.character(length(
       quadrienal.vigente
-    ) + 1)))
+    ) + 1))) %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.cap.bolsa.gt <- list()
 }
@@ -4960,7 +5011,8 @@ if(!sjmisc::is_empty(table.cap.pq)){
     ) %>%  
     gtsummary::remove_row_type(variables = c('Bolsa CNPq'), 
                                type = "level", level_value = ("Modalidade")) %>%
-    gtsummary::modify_column_hide(columns = paste0("stat_", as.character(length(quadrienal.vigente) + 1)))
+    gtsummary::modify_column_hide(columns = paste0("stat_", as.character(length(quadrienal.vigente) + 1))) %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.cap.pq.gt <- list()
 }
@@ -9492,7 +9544,8 @@ if(!sjmisc::is_empty(table.docente)) {
       type = "level",
       level_value = ("Docente")
     ) %>%
-    gtsummary::modify_column_hide(columns = paste0("stat_", as.character(length(quadrienal.vigente) + 1)))
+    gtsummary::modify_column_hide(columns = paste0("stat_", as.character(length(quadrienal.vigente) + 1))) %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.docente.gt <- list()
 }
@@ -9880,6 +9933,11 @@ if(!sjmisc::is_empty(turmas.doc)){
   table.part3 <- list()
 }
 
+table.part3 <- marcar_docente_sem_vinculo(
+  table.part3,
+  anos.colunas = sort(unique(turmas.doc$`Período/Ano`))
+)
+
 # Print HTML table
 if (knitr::is_html_output() && !sjmisc::is_empty(table.part3)) {
   table.part3 <- table.part3 %>%
@@ -9948,6 +10006,11 @@ if(!sjmisc::is_empty(turmas.posdoc)){
 } else {
   table.part4 <- list()
 }
+
+table.part4 <- marcar_docente_sem_vinculo(
+  table.part4,
+  anos.colunas = sort(unique(turmas.posdoc$`Período/Ano`))
+)
 
 # Print HTML table
 if (knitr::is_html_output() && !sjmisc::is_empty(turmas.posdoc)) {
@@ -10089,7 +10152,8 @@ table.doc.gt <-
     type = "level",
     level_value = ("Membros")
   ) %>%
-  gtsummary::modify_column_hide(columns = paste0("stat_", as.character(length(quadrienal.vigente) + 1)))
+  gtsummary::modify_column_hide(columns = paste0("stat_", as.character(length(quadrienal.vigente) + 1))) %>%
+  marcar_docente_sem_vinculo()
 ```
 
 ```{r 2-5-2-docentes, eval = all(render_document, has.sucupira.files), echo = FALSE, warning = FALSE, message = FALSE, fig.align = 'center', results = 'asis', fig.pos='H'}
@@ -10369,6 +10433,8 @@ if (nlevels(sucupira.df.matr$`Nível Discente`) != 0) {
         .header = paste0("**{strata}**")
       )
   }
+
+  table.matr.gt <- marcar_docente_sem_vinculo(table.matr.gt)
   
   # Print HTML table
   if (knitr::is_html_output() && !sjmisc::is_empty(sucupira.df.matr)) {
@@ -10485,6 +10551,10 @@ if (nlevels(sucupira.df.tit$`Nível Discente`) != 0) {
         .header = paste0("**{strata}**")
       )
   }
+}
+
+if (exists("table.tit.gt")) {
+  table.tit.gt <- marcar_docente_sem_vinculo(table.tit.gt)
 }
 
 # Print HTML table
@@ -10637,7 +10707,8 @@ if(!sjmisc::is_empty(table.mono)){
     ) %>%
     gtsummary::modify_header(label = "**Orientações na Graduação**", stat_0 = "Total") %>%
     gtsummary::modify_footnote(gtsummary::all_stat_cols() ~ NA) %>%
-    gtsummary::bold_labels() 
+    gtsummary::bold_labels() %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.mono.gt <- list()
 }
@@ -10686,7 +10757,8 @@ if(!sjmisc::is_empty(table.ic)){
     ) %>%
     gtsummary::modify_header(label = "**Orientações na Graduação**", stat_0 = "Total") %>%
     gtsummary::modify_footnote(gtsummary::all_stat_cols() ~ NA) %>%
-    gtsummary::bold_labels()
+    gtsummary::bold_labels() %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.ic.gt <- list()
 }
@@ -10735,7 +10807,8 @@ if(!sjmisc::is_empty(table.tut)){
     ) %>%
     gtsummary::modify_header(label = "**Orientações na Graduação**", stat_0 = "Total") %>%
     gtsummary::modify_footnote(gtsummary::all_stat_cols() ~ NA) %>%
-    gtsummary::bold_labels()
+    gtsummary::bold_labels() %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.tut.gt <- list()
 }
@@ -10850,7 +10923,8 @@ if(!sjmisc::is_empty(table.aulas)){
     ) %>%
     gtsummary::modify_header(label = "**Disciplinas na Graduação**", stat_0 = "Total") %>%
     gtsummary::modify_footnote(gtsummary::all_stat_cols() ~ NA) %>%
-    gtsummary::bold_labels() 
+    gtsummary::bold_labels() %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.aulas.gt <- list()
 }
@@ -10899,7 +10973,8 @@ if(!sjmisc::is_empty(table.ch)){
     ) %>%
     gtsummary::modify_header(label = "**Disciplinas na Graduação - Carga Horária (Anual)**", stat_0 = "Total") %>%
     gtsummary::modify_footnote(gtsummary::all_stat_cols() ~ NA) %>%
-    gtsummary::bold_labels() 
+    gtsummary::bold_labels() %>%
+    marcar_docente_sem_vinculo()
 } else {
   table.ch.gt <- list()
 }
@@ -14346,6 +14421,56 @@ if(knitr::is_latex_output()) {
 
 <br>
 
+```{r 3-2-2-dados-ods, include = FALSE, eval = render_document}
+# O cache de ODS tem um rótulo diferente do nome da pasta.
+cache_ods <- new.env()
+classificacao_ods <- knitr::load_cache(
+  "producao-ods", "classificacao", path = "cache/ods/", dir = getwd(),
+  envir = cache_ods, notfound = NULL
+)
+tabelas_ods <- list()
+disponivel_ods <- has.sucupira.files && is.data.frame(classificacao_ods)
+if (disponivel_ods) {
+  linhas_periodo_ods <- produtos.detalhes.sucupira |>
+    dplyr::filter(`Ano da Produção` %in% quadrienal.vigente,
+                  !is.na(`Linha de Pesquisa`), nzchar(trimws(`Linha de Pesquisa`))) |>
+    dplyr::transmute(Ano = as.character(`Ano da Produção`), DOI = tolower(trimws(DOI)),
+                     linha = stringr::str_squish(`Linha de Pesquisa`)) |>
+    dplyr::distinct()
+  nomes_linhas_ods <- sort(setdiff(unique(linhas_periodo_ods$linha), "PROJETO ISOLADO"))
+  vinculos_doi_ods <- dplyr::filter(linhas_periodo_ods, !is.na(DOI), nzchar(DOI))
+  # Na listagem detalhada, reunir as linhas de cada produção em uma única célula.
+  linhas_ods <- vinculos_doi_ods |>
+    dplyr::group_by(Ano, DOI) |>
+    dplyr::summarise(`Linha de pesquisa` = paste(sort(linha), collapse = ", "), .groups = "drop")
+
+  analisados_ods <- cache_ods$produtos |>
+    dplyr::filter(Ano %in% quadrienal.vigente) |>
+    dplyr::inner_join(classificacao_ods, by = "DOI") |>
+    dplyr::filter(analisado)
+  n_analisados_ods <- dplyr::n_distinct(analisados_ods$DOI)
+  producoes_ods <- analisados_ods |>
+    tidyr::separate_rows(ODS, sep = ",\\s*") |>
+    dplyr::filter(ODS %in% paste("ODS", 1:17)) |>
+    dplyr::distinct(ODS, DOI, .keep_all = TRUE) |>
+    dplyr::left_join(linhas_ods, by = c("Ano", "DOI")) |>
+    dplyr::mutate(`Linha de pesquisa` = dplyr::coalesce(`Linha de pesquisa`, "Não informada")) |>
+    dplyr::arrange(`Linha de pesquisa`, dplyr::desc(Ano), Título)
+
+  # Usar os mesmos nomes e a mesma ordem da página ODS.
+  titulos_ods <- grep("^## [*][*]ODS [0-9]+ ", readLines("ods.Rmd", warn = FALSE), value = TRUE)
+  titulos_ods <- sub("^## [*][*](.*)[*][*] .*", "\\1", titulos_ods)
+  grupos_ods <- factor(producoes_ods$ODS, levels = paste("ODS", 1:17), labels = titulos_ods)
+  sintese_ods <- data.frame(Objetivo = titulos_ods, N = as.integer(table(grupos_ods)))
+  tabelas_ods <- split(dplyr::select(producoes_ods, Ano, `Linha de pesquisa`, Título, DOI),
+                       grupos_ods, drop = TRUE)
+}
+```
+
+```{r 3-2-2-paisagem, eval = render_document && knitr::is_latex_output() && disponivel_ods}
+cat("\\blandscape\n\n")
+```
+
 ```{r 3-2-2, eval = all(render_document, knitr::is_html_output())}
 cat("### **3.2.2**")
 cat('\n\n')
@@ -14359,12 +14484,162 @@ cat('\n\n')
 ```
 
 
-<!-- EM CONSTRUÇÃO -->
+```{r 3-2-2-sintese-ods, eval = render_document && disponivel_ods, fig.width = 4, fig.height = 4, fig.align = 'default', out.width = "100%", results = 'asis'}
+if (knitr::is_html_output()) cat("##### **Síntese dos ODS**\n\n")
+total_ods <- sum(sintese_ods$N)
+if (n_analisados_ods > 0) {
+  cat(sprintf("Das %d produções com resumo analisado, %d tiveram pelo menos um Objetivo de Desenvolvimento Sustentável (ODS) identificado pelo text2sdg. ",
+              n_analisados_ods, dplyr::n_distinct(producoes_ods$DOI)))
+  if (total_ods > 0) {
+    cat("Cada produção conta uma vez por objetivo. Os percentuais representam a participação de cada ODS no total de associações.\n\n")
+  } else {
+    cat("Sem associações, os percentuais não se aplicam.\n\n")
+  }
+} else {
+  cat("Não há resumos analisados para o período. Os indicadores não estão disponíveis.\n\n")
+}
 
+if (knitr::is_latex_output()) {
+  cat("\n\n", knitr::raw_latex("\\noindent\\begin{minipage}[c]{0.34\\linewidth}"), "\n\n", sep = "")
+} else {
+  cat('<div style="display:flex;align-items:center;flex-wrap:wrap;gap:1em">\n\n<div style="flex:1 1 220px;max-width:340px;margin:auto">\n\n')
+}
 
-```{=latex}
-\newpage
-\FloatBarrier
+# A mesma contagem por DOI e objetivo alimenta o gráfico, a síntese e as tabelas detalhadas.
+source("Scripts/donut-ods.R", local = knitr::knit_global())
+donut_relatorio_ods(sintese_ods$N, n_analisados_ods)
+
+if (knitr::is_latex_output()) {
+  cat("\n\n", knitr::raw_latex("\\end{minipage}\\hfill\\begin{minipage}[c]{0.62\\linewidth}\\small"), "\n\n", sep = "")
+} else {
+  cat('\n\n</div>\n\n<div style="flex:2 1 410px;min-width:0">\n\n')
+}
+
+resumo_ods <- rbind(sintese_ods, data.frame(Objetivo = "Total de associações", N = total_ods))
+resumo_ods[["%"]] <- if (total_ods > 0) {
+  formatC(100 * resumo_ods$N / total_ods, format = "f", digits = 1, decimal.mark = ",")
+} else "—"
+if (!n_analisados_ods) resumo_ods$N <- "—"
+if (knitr::is_html_output()) {
+  quadro_ods <- knitr::kable(resumo_ods, format = "html", row.names = FALSE, align = "lrr") |>
+    kableExtra::kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+                              full_width = TRUE, position = "center") |>
+    kableExtra::row_spec(c(0, nrow(resumo_ods)), bold = TRUE)
+  print(quadro_ods)
+  cat("\n\n</div>\n\n</div>\n\n")
+} else {
+  quadro_ods <- tinytable::tt(resumo_ods, width = c(0.78, 0.09, 0.13),
+                              align = "lrr", escape = TRUE) |>
+    tinytable::theme_latex(environment_table = FALSE) |>
+    tinytable::style_tt(i = c(0, nrow(resumo_ods)), bold = TRUE)
+  print(quadro_ods, output = "latex")
+  cat("\n\n", knitr::raw_latex("\\end{minipage}"), "\n\n", sep = "")
+}
+cat("**Fontes**: Plataforma Sucupira, Europe PMC, Crossref e text2sdg.\n\n")
+```
+
+```{r 3-2-2-ods-linhas, eval = render_document && disponivel_ods, results = 'asis'}
+# Preservar as linhas do período mesmo quando nenhuma produção recebeu um ODS.
+vinculos_ods <- producoes_ods |>
+  dplyr::select(Ano, DOI, ODS) |>
+  dplyr::left_join(vinculos_doi_ods, by = c("Ano", "DOI"), relationship = "many-to-many") |>
+  dplyr::mutate(linha = dplyr::coalesce(linha, "Não informada")) |>
+  dplyr::distinct(ODS, DOI, linha)
+
+colunas_ods <- union(nomes_linhas_ods, sort(unique(vinculos_ods$linha)))
+if (length(colunas_ods)) {
+  contagens_ods <- table(
+    factor(vinculos_ods$ODS, levels = paste("ODS", 1:17)),
+    factor(vinculos_ods$linha, levels = colunas_ods)
+  )
+  matriz_ods <- data.frame(Objetivo = titulos_ods, unclass(contagens_ods),
+                           Total = sintese_ods$N, row.names = NULL, check.names = FALSE)
+  names(matriz_ods)[1 + seq_along(colunas_ods)] <- stringr::str_to_sentence(colunas_ods, locale = "pt")
+  matriz_ods[nrow(matriz_ods) + 1L, ] <- as.list(c("Total de associações", colSums(contagens_ods), total_ods))
+  if (!n_analisados_ods) matriz_ods[, -1] <- "—"
+  titulo_matriz <- "Objetivos de Desenvolvimento Sustentável por linha de pesquisa"
+  nota_matriz <- "Cada célula indica o número de produções distintas por DOI associadas ao objetivo e à linha de pesquisa."
+  if (any(rowSums(contagens_ods) > sintese_ods$N)) {
+    nota_matriz <- paste(nota_matriz, "Uma produção pode integrar várias linhas. O total de cada objetivo conta cada DOI uma única vez.")
+  }
+  if (!n_analisados_ods) nota_matriz <- "Não há resumos analisados para o período."
+  alinhamento <- paste0("l", strrep("c", ncol(matriz_ods) - 1))
+  if (knitr::is_html_output()) {
+    cat("##### **Linhas de pesquisa**\n\n")
+    quadro_linhas <- knitr::kable(matriz_ods, format = "html", row.names = FALSE,
+                                  align = alinhamento, caption = titulo_matriz) |>
+      kableExtra::kable_styling(
+        bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+        full_width = TRUE, position = "center"
+      ) |>
+      kableExtra::column_spec(ncol(matriz_ods), bold = TRUE) |>
+      kableExtra::row_spec(c(0, nrow(matriz_ods)), bold = TRUE)
+    print(quadro_linhas)
+  } else if (knitr::is_latex_output()) {
+    cat("\\elandscape\n\n\\begingroup\\small\n\n")
+    larguras_linhas <- c(0.35, rep(0.56 / length(colunas_ods), length(colunas_ods)), 0.09)
+    quadro_linhas <- tinytable::tt(matriz_ods, width = larguras_linhas,
+                                    align = alinhamento, caption = titulo_matriz, escape = TRUE) |>
+      tinytable::theme_latex(rowhead = 1, environment_table = FALSE, multipage = TRUE) |>
+      tinytable::style_tt(j = 2:ncol(matriz_ods), align = "c") |>
+      tinytable::style_tt(i = c(0, nrow(matriz_ods)), bold = TRUE) |>
+      tinytable::style_tt(j = ncol(matriz_ods), bold = TRUE)
+    print(quadro_linhas, output = "latex")
+    cat("\n\n\\endgroup\n\n")
+  }
+  cat("\n\n", nota_matriz, "\n\n", sep = "")
+  cat("**Fontes**: Plataforma Sucupira, Europe PMC, Crossref e text2sdg.\n\n")
+}
+```
+
+```{r 3-2-2-tabelas-ods, eval = render_document, results = 'asis'}
+if (!disponivel_ods) {
+  cat("A classificação por ODS ainda não está disponível.\n\n")
+} else if (length(tabelas_ods)) {
+  larguras_ods <- c(0.07, 0.22, 0.44, 0.27) * (29 - 3 - 3)
+  for (titulo_ods in names(tabelas_ods)) {
+    dados_ods <- as.data.frame(tabelas_ods[[titulo_ods]], check.names = FALSE)
+    if (knitr::is_html_output()) {
+      cat("##### **", sub(" – .*", "", titulo_ods), "**\n\n", sep = "")
+      tabela_ods_html <- knitr::kable(
+        dados_ods, format = "html", caption = titulo_ods, align = "l", row.names = FALSE
+      ) |>
+        kableExtra::kable_styling(
+          bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+          full_width = TRUE, position = "center"
+        ) |>
+        kableExtra::column_spec(1:4, width = paste0(larguras_ods, "cm")) |>
+        kableExtra::column_spec(1, bold = TRUE) |>
+        kableExtra::column_spec(4, link = paste0("https://doi.org/", dados_ods$DOI),
+                                extra_css = "overflow-wrap:anywhere;") |>
+        kableExtra::row_spec(0, bold = TRUE) |>
+        kableExtra::footnote(general_title = "Fontes: ",
+                             general = "Plataforma Sucupira, Europe PMC, Crossref e text2sdg.")
+      print(tabela_ods_html)
+    } else if (knitr::is_latex_output()) {
+      if (titulo_ods == names(tabelas_ods)[1]) {
+        cat("\\blandscape\n\n")
+      } else {
+        cat("\\newpage\n\n")
+      }
+      tabela_ods_pdf <- tinytable::tt(
+        dados_ods, width = larguras_ods, align = "l", caption = titulo_ods, escape = TRUE
+      ) |>
+        tinytable::theme_latex(rowhead = 1, table = FALSE, multipage = TRUE, placement = "H") |>
+        tinytable::style_tt(i = 0, j = 1:4, bold = TRUE) |>
+        tinytable::style_tt(i = seq_len(nrow(dados_ods)), j = 1, bold = TRUE)
+      print(tabela_ods_pdf, output = "latex")
+      cat("\n\n\\textbf{Fontes}: Plataforma Sucupira, Europe PMC, Crossref e text2sdg.\n\n")
+    }
+    cat("\n\n")
+  }
+}
+
+if (knitr::is_latex_output()) {
+  # Sem matriz, a síntese ainda está em paisagem.
+  if (disponivel_ods && (length(tabelas_ods) || !length(colunas_ods))) cat("\\elandscape\n\n") else cat("\\newpage\n\n")
+  cat("\\FloatBarrier\n\n")
+}
 ```
 
 <br>

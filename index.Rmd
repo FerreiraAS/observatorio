@@ -218,7 +218,7 @@ ggplot2::ggplot(
   ) +
   ggplot2::theme_minimal(base_size = 12) +
   ggplot2::theme(
-    plot.title = element_text(hjust = 0.5),
+    plot.title = ggplot2::element_text(hjust = 0.5),
     panel.grid = ggplot2::element_blank(),
     axis.ticks = ggplot2::element_blank(),
     plot.background = ggplot2::element_rect(fill = main.color, color = NA),
@@ -271,7 +271,7 @@ ggplot2::ggplot(
   ) +
   ggplot2::theme_minimal(base_size = 12) +
   ggplot2::theme(
-    plot.title = element_text(hjust = 0.5),
+    plot.title = ggplot2::element_text(hjust = 0.5),
     panel.grid = ggplot2::element_blank(),
     axis.ticks = ggplot2::element_blank(),
     plot.background = ggplot2::element_rect(fill = main.color, color = NA),
@@ -1991,6 +1991,71 @@ cat('<br>')
 knitr::include_graphics("index_files/figure-html/sintese-artigos-1.png")
 cat('\n\n')
 source("Scripts/fonte-metricas.R", local = knitr::knit_global())
+```
+
+```{r sintese-ods, include = FALSE, eval = has.sucupira.files}
+grafico_ods <- NULL
+# O cache da página ODS tem um rótulo diferente do nome da pasta.
+dados_ods <- knitr::load_cache("producao-ods", "classificacao", path = "cache/ods/", dir = getwd(),
+                               envir = new.env(), notfound = NULL)
+if (is.data.frame(dados_ods) && any(dados_ods$analisado)) {
+  hits_ods <- dados_ods |>
+    dplyr::filter(analisado) |>
+    dplyr::transmute(document = factor(DOI), sdg = ODS, system = "Ensemble equal") |>
+    tidyr::separate_rows(sdg, sep = ", ") |>
+    dplyr::filter(grepl("^ODS ([1-9]|1[0-7])$", sdg)) |>
+    dplyr::mutate(sdg = sprintf("SDG-%02d", as.integer(sub("ODS ", "", sdg)))) |>
+    dplyr::distinct()
+
+  if (nrow(hits_ods)) {
+    # Usar as frequências do text2sdg e manter no eixo os ODS sem ocorrências.
+    freq_ods <- text2sdg::plot_sdg(hits_ods, sdgs = 1:17)$data
+    barras_ods <- data.frame(ODS = 1:17, N = 0L)
+    barras_ods$N[as.integer(sub("SDG-", "", freq_ods$sdg))] <- freq_ods$n
+
+    grafico_ods <- plotly::plot_ly(
+      data = barras_ods, x = ~ODS, y = ~N, type = "bar", height = "50vmin",
+      marker = list(color = RColorBrewer::brewer.pal(3, "Set3")[1]),
+      hovertemplate = "ODS %{x}<br>N = %{y}<extra></extra>"
+    ) |>
+      plotly::layout(
+        title = list(text = "Produções por ODS", x = 0.5, xanchor = "center"),
+        xaxis = list(title = "ODS", tickmode = "array", tickvals = 1:17,
+                     range = c(0.5, 17.5), showgrid = FALSE),
+        yaxis = list(title = "N", rangemode = "tozero"),
+        plot_bgcolor = "black", paper_bgcolor = "black",
+        font = list(color = "white"), showlegend = FALSE,
+        margin = list(l = 60, r = 60, t = 60, b = 60)
+      ) |>
+      plotly::config(displayModeBar = FALSE)
+  }
+}
+```
+
+<style>
+.ods-donut-index {display:grid;grid-template-columns:38% 1fr;align-items:center;gap:2rem;max-width:960px;margin:2rem auto}
+.ods-donut-index svg {display:block;width:100%;max-width:360px;justify-self:center}
+.ods-donut-index .ods-legenda > * {display:grid;grid-template-columns:1fr 2.2em 4.6em;align-items:center;text-align:right;color:white;padding:.5em 0;border-bottom:1px solid #444;font-variant-numeric:tabular-nums}
+.ods-donut-index .ods-legenda > * > :first-child {text-align:left;display:flex;align-items:center;gap:.65em}
+.ods-donut-index .ods-legenda i {flex:none;width:.85em;height:.85em;border-radius:50%}
+.ods-donut-index .ods-legenda a:hover,.ods-donut-index .ods-legenda a:focus {background:#222;text-decoration:underline}
+@media(max-width:760px){.ods-donut-index{grid-template-columns:1fr;gap:1rem}.ods-donut-index svg{max-width:270px}}
+.ods-donut-index a:hover circle,.ods-donut-index a:focus circle {stroke-width:56}
+</style>
+
+```{r sintese-ods-donut, eval = has.sucupira.files && !is.null(grafico_ods), results = "asis"}
+source("Scripts/donut-ods.R", local = knitr::knit_global())
+titulos_ods <- grep("^## [*][*]ODS [0-9]+ ", readLines("ods.Rmd", warn = FALSE), value = TRUE)
+titulos_ods <- sub("^## [*][*](.*)[*][*] .*", "\\1", titulos_ods)
+donut_ods(dados_ods, titulos_ods, no_index = TRUE)
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+```{r sintese-ods-carousel-1, eval = has.sucupira.files && !is.null(grafico_ods)}
+cat('<br><br><div align="center">')
+grafico_ods
+cat('</div><br><br>\n\n')
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
 ```
 
 ```{r sintese-visibilidade, include = FALSE, eval = any(has.metricas.doi.ppg, has.metricas.doi.sucupira)}

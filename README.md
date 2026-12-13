@@ -1,102 +1,74 @@
-# Observatório
+# Observatório CR
 
-## O **Observatório** é uma iniciativa que envolve o registro, o acompanhamento e a análise agregada e estruturada de dados de Programas de Pós-graduação Stricto Sensu do Brasil para divulgação transparente de suas atividades, planejamentos, ações e impactos, tornando-os acessíveis à sociedade
+O [Observatório CR](https://ppgcr-unisuam.github.io/observatoriocr/) reúne dados do **Programa de Pós-graduação em Ciências da Reabilitação do Centro Universitário Augusto Motta (PPGCR-UNISUAM)**. Permite acompanhar a formação de pesquisadores, consultar a produção bibliográfica e técnica e examinar indicadores de impacto e relatórios de autoavaliação.
+
+[Consultar os ODS](https://ppgcr-unisuam.github.io/observatoriocr/ods.html) · [Ver a autoavaliação de 2025–2028](https://ppgcr-unisuam.github.io/observatoriocr/autoavaliacao-2025-2028.html) · [Acessar o modelo para outros programas](https://ferreiraas.github.io/observatorio/)
 
 <a href="https://zenodo.org/badge/latestdoi/580590445"><img src="https://zenodo.org/badge/580590445.svg" alt="DOI"/></a>
 
 <div style="text-align: center; font-size:14px">
 
-Copyright © 2021 Arthur de Sá Ferreira, DSc. Todos os direitos reservados.
+Copyright © 2021-2026 Arthur de Sá Ferreira, DSc. Todos os direitos reservados.
 
 <img src="https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.x/svgs/solid/circle-exclamation.svg" width="15" height="15"> <strong>Observatório</strong> é um software gratuito e NÃO vem com ABSOLUTAMENTE NENHUMA GARANTIA.
 
 </div>
 
-<br>
+## Sumário
 
-# **Sumário**
+- [Conteúdo do Observatório](#conteúdo-do-observatório)
+- [Instalação](#instalação)
+- [Fontes de dados](#fontes-de-dados)
+  - [Plataforma Sucupira](#plataforma-sucupira)
+  - [Programa](#programa)
+  - [Métricas](#métricas)
+  - [Impacto](#impacto)
+  - [Currículo Lattes](#currículo-lattes)
+  - [APIs](#apis)
+- [Objetivos de Desenvolvimento Sustentável](#objetivos-de-desenvolvimento-sustentável)
+- [Como gerar o site e os relatórios](#como-gerar-o-site-e-os-relatórios)
+- [Publicação no GitHub Pages](#publicação-no-github-pages)
+- [Atualizações](#atualizações)
+- [Observatórios publicados](#observatórios-publicados)
+- [FAQ](#faq)
+- [Licença](#licença)
 
-<!--ts-->
+## Conteúdo do Observatório
 
--   [Conteudo do Observatorio](#Conteudo-do-Observatorio)
--   [Recursos computacionais](#Recursos-computacionais)
--   [Fontes de dados](#Fontes-de-dados)
-    -   [Plataforma Sucupira](#Plataforma-Sucupira)
-    -   [Programa](#Programa)
-    -   [Agencias](#Agencias)
-    -   [Metricas](#Metricas)
-    -   [Impacto](#Metricas)
-    -   [API](#api)
--   [Instalacao](#instalacao)
--   [Como usar](#Como-usar)
--   [Atualizações](#Atualizacoes)
--   [Observatorios publicados](#Observatorios-publicados)
--   [FAQ](#faq)
--   [Licenca](#licenca) <!--te-->
+| Para consultar | Arquivos de origem |
+| --- | --- |
+| Indicadores gerais e gráficos interativos | [index.Rmd](index.Rmd) |
+| Programa, pessoas, teses e dissertações | [programa.Rmd](programa.Rmd), [pessoas.Rmd](pessoas.Rmd), [repositorio.Rmd](repositorio.Rmd) |
+| Produção bibliográfica e técnica | [bibliografica.Rmd](bibliografica.Rmd), [tecnica.Rmd](tecnica.Rmd) |
+| Destaques, impactos e ODS | [destaques.Rmd](destaques.Rmd), [impactos.Rmd](impactos.Rmd), [ods.Rmd](ods.Rmd) |
+| Downloads e relatórios | [downloads.Rmd](downloads.Rmd), [autoavaliacao.Rmd](autoavaliacao.Rmd), [consolidado.Rmd](consolidado.Rmd) |
 
-## **Conteudo do Observatorio**
+## Instalação
 
--   [x] Home
--   [x] Programa
--   [x] Pessoas
--   [x] Teses e Dissertações
--   [x] Produção Bibliográfica
--   [x] Produção Técnica
--   [x] Destaques
--   [x] Impactos
--   [x] Downloads
--   [x] Autoavaliação
--   [x] Redes sociais
--   [x] GitHub
+1. Abra [observatorioCR.Rproj](observatorioCR.Rproj) no [RStudio](https://posit.co/download/rstudio-desktop/) com [R](https://www.r-project.org/) e Pandoc disponíveis. Execute os comandos na raiz do projeto.
+2. Para os relatórios em PDF, instale uma distribuição LaTeX com XeLaTeX. Para as capturas de páginas, disponibilize Chrome ou Chromium para o pacote `chromote`.
+3. Em uma sessão nova do R, execute o comando abaixo. O [script de dependências](Scripts/all-required-packages.R) verifica e carrega os pacotes. Se algum estiver ausente, instale os pacotes indicados e repita a verificação.
 
-## **Recursos computacionais**
+```r
+source("Scripts/all-required-packages.R")
+```
 
-Os seguintes programas foram usados na construção do **Obsevatório**:
+**Uma cópia do repositório não contém os dados anuais da Sucupira nem o cache local.** Para reproduzir os indicadores, obtenha as exportações do programa e confira as planilhas de entrada antes de renderizar.
 
--   [R project](https://www.r-project.org)
--   [Rstudio desktop](https://posit.co/download/rstudio-desktop/)
--   [LaTeX](https://www.latex-project.org)
-
-## **Fontes de dados**
+## Fontes de dados
 
 ### **Plataforma Sucupira**
 
-O **Observatório** utiliza arquivos exportados pela [Plataforma
-Sucupira](https://sucupira.capes.gov.br/sucupira/). Para gerar os
-arquivos, siga as seguintes etapas:
-
-1.  Crie uma pasta de nome "Sucupira" no seu computador
-2.  Na pasta "Sucupira", crie uma pasta para cada ano que o Programa
-    possui dados disponíveis na Plataforma Sucupira (2012 em diante). O
-    nome da pasta será o ano correspondente aos dados (ex.: "2023")
-
-Ao completar esta etapa, a estrutura dos diretórios será esta:
-
-``` bash
-├── Sucupira
-│   └── 2012
-│   └── 2013
-│   └── 2014
-│   └── 2015
-│   └── 2016
-│   └── 2017
-│   └── 2018
-│   └── 2019
-│   └── 2020
-│   └── 2021
-│   └── 2022
-│   └── 2023
-│   └── 2024
-│   └── 2025
-```
+Crie a pasta `Sucupira/` na raiz do projeto e uma subpasta para cada ano, como `Sucupira/2024/` e `Sucupira/2025/`. O [script de seleção dos anos](Scripts/years-sucupira.R) considera pastas com quatro dígitos que contenham um arquivo XLSX.
 
 1.  Acesse a [Plataforma
     Sucupira](https://sucupira.capes.gov.br/sucupira/)
 2.  Clique no ícone "ACESSO RESTRITO" e faça login
-3.  Clique no ícone "Coordenador de PPG" para acesse o conteúdo
+3.  Clique no ícone "Coordenador de PPG" para acessar o conteúdo
 4.  No menu "Relatórios", clique no ícone "Conferência de Programa"
 
 Para cada ano de atividade do Programa, repita os seguintes passos:
+
 1. No item "Categoria", mantenha a opção padrão "-- SELECIONE --"
 
 2. Selecione o ano que deseja exportar os dados
@@ -111,121 +83,22 @@ Para cada ano de atividade do Programa, repita os seguintes passos:
 
 7. Mova o arquivo "conferencia_programa.xlsx" para a pasta do ano correspondente
 
-8. Delete o arquivo original "conferencia_programa.xls"
-
-Ao completar esta etapa, a estrutura dos diretórios e arquivos será esta:
-
-``` bash
-├── Sucupira
-│   └── 2012
-│       └── conferencia_programa.xlsx
-│   └── 2013
-│       └── conferencia_programa.xlsx
-│   └── 2014
-│       └── conferencia_programa.xlsx
-│   └── 2015
-│       └── conferencia_programa.xlsx
-│   └── 2016
-│       └── conferencia_programa.xlsx
-│   └── 2017
-│       └── conferencia_programa.xlsx
-│   └── 2018
-│       └── conferencia_programa.xlsx
-│   └── 2019
-│       └── conferencia_programa.xlsx
-│   └── 2020
-│       └── conferencia_programa.xlsx
-│   └── 2021
-│       └── conferencia_programa.xlsx
-│   └── 2022
-│       └── conferencia_programa.xlsx
-│   └── 2023
-│       └── conferencia_programa.xlsx
-│   └── 2024
-│       └── conferencia_programa.xlsx
-│   └── 2025
-│       └── conferencia_programa.xlsx
-│   └── 2026
-│       └── conferencia_programa.xlsx
-```
+Mantenha apenas uma exportação anual em cada pasta, por exemplo `Sucupira/2025/conferencia_programa.xlsx`. Guarde cópias de segurança fora da pasta de leitura e feche a planilha antes de renderizar para evitar arquivos temporários.
 
 ### **Programa**
 
 O **Observatório** pode exibir informações complementares, não disponíveis na Plataforma Sucupira, desde que organizadas em planilhas XLSX.
 
-``` bash
-├── PPG
-│   └── Agendas de Pesquisa.xlsx
-│   └── Área CAPES.xlsx
-│   └── Autoavaliação PPG.xlsx
-│   └── Avaliação CAPES.xlsx
-│   └── Bibliografia.xlsx
-│   └── Blog institucional.xlsx
-│   └── Blogs externos.xlsx
-│   └── Bolsas.xlsx
-│   └── Calendários.xlsx
-│   └── Comitê de Ética em Pesquisa.xlsx
-│   └── Convênios.xlsx
-│   └── Cooperações.xlsx
-│   └── Coordenação.xlsx
-│   └── Dados Cadastrais.xlsx
-│   └── Destaques.xlsx
-│   └── Discentes.xlsx
-│   └── Downloads.xlsx
-│   └── Editais.xlsx
-│   └── Financiadores.xlsx
-│   └── Grupos de Pesquisa.xlsx
-│   └── Infraestrutura.xlsx
-│   └── Internacionalização.xlsx
-│   └── Laboratórios.xlsx
-│   └── Metodologia.xlsx
-│   └── Periódicos institucionais.xlsx
-│   └── Planejamento estratégico.xlsx
-│   └── Políticas.xlsx
-│   └── Prêmio CAPES de Tese.xlsx
-│   └── Prêmios.xlsx
-│   └── Produção.xlsx
-```
+| Informação | Exemplos de planilhas em `PPG/` |
+| --- | --- |
+| Identificação e estrutura | `Dados Cadastrais.xlsx`, `Coordenação.xlsx`, `Infraestrutura.xlsx` |
+| Formação e pesquisa | `Discentes.xlsx`, `Bolsas.xlsx`, `Grupos de Pesquisa.xlsx` |
+| Produção e parcerias | `Produção.xlsx`, `Cooperações.xlsx`, `Financiadores.xlsx` |
+| Planejamento e avaliação | `Planejamento estratégico.xlsx`, `Autoavaliação PPG.xlsx`, `Avaliação CAPES.xlsx` |
 
-Um arquivo-modelo de cada planilha está disponível no [repositório do Observatório CR](https://github.com/ppgcr-unisuam/observatoriocr/tree/76185c88ea0ead961c03c0a09f6c5fb9eb104e39/PPG).
+Consulte os [modelos de planilhas do programa](PPG/). Para adaptar o Observatório a outro PPG, substitua os dados de exemplo pelos do programa, preservando nomes de arquivos, abas e colunas. Comece por `PPG/Dados Cadastrais.xlsx` e confira a identidade visual em `PPG/Images/`.
 
-*Importante*: Os modelos são disponibilizados com dados do PPGCR-UNISUAM, os quais devem ser substituídos pelos dados do PPG. As seguintes planilhas podem ser complementadas:
-
--   [Agendas de Pesquisa.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Agendas%20de%20Pesquisa.xlsx)
--   [Área CAPES.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/%C3%81rea%20CAPES.xlsx)
--   [Autoavaliação PPG.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Autoavalia%C3%A7%C3%A3o.xlsx)
--   [Avaliação CAPES.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Avalia%C3%A7%C3%A3o.xlsx)
--   [Bibliografia.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Bibliografia.xlsx)
--   [Blog institucional.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Blog%20institucional.xlsx)
--   [Blogs externos.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Blogs%20externos.xlsx)
--   [Bolsas.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Bolsas.xlsx)
--   [Calendários.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Calend%C3%A1rios.xlsx)
--   [Comitê de Ética em Pesquisa.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Comit%C3%AA%20de%20%C3%89tica%20em%20Pesquisa.xlsx)
--   [Convênios.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Conv%C3%AAnios.xlsx)
--   [Cooperações.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Coopera%C3%A7%C3%B5es.xlsx)
--   [Coordenação.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Coordena%C3%A7%C3%A3o.xlsx)
--   [Dados Cadastrais.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Dados%20Cadastrais.xlsx)
--   [Destaques.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Destaques.xlsx)
--   [Discentes.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Discentes.xlsx)
--   [Downloads.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Downloads.xlsx)
--   [Editais.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Editais.xlsx)
--   [Financiadores.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Financiadores.xlsx)
--   [Grupos de  Pesquisa.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Grupos%20de%20Pesquisa.xlsx)
--   [Histórico.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Hist%C3%B3rico.xlsx)
--   [Infraestrutura.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Infraestrutura.xlsx)
--   [Internacionalização.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Internacionaliza%C3%A7%C3%A3o.xlsx)
--   [Laboratórios.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Laborat%C3%B3rios.xlsx)
--   [Metodologia.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Metodologia.xlsx)
--   [Notas.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Notas.xlsx)
--   [Periódicos institucionais.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Peri%C3%B3dicos%20institucionais.xlsx)
--   [Planejamento estratégico.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Planejamento%20estrat%C3%A9gico.xlsx)
--   [Políticas.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/cd7e88477169e474befd583e89574711c877e4c1/PPG/Pol%C3%ADticas.xlsx)
--   [Prêmio CAPES de Tese.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Pr%C3%AAmio%20CAPES%20de%20Tese.xlsx)
--   [Prêmios.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Pr%C3%AAmios.xlsx)
--   [Produção.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Produ%C3%A7%C3%A3o.xlsx)
--   [Repositórios.xlsx](https://github.com/ppgcr-unisuam/observatoriocr/blob/1ee2bc100e8ca943e81ac9302fd15f31986cfbcf/PPG/Reposit%C3%B3rios.xlsx)
-
-### **Metricas**
+### Métricas
 
 Para análise das métricas, as seguintes fontes são utilizadas:
 
@@ -236,11 +109,7 @@ Para análise das métricas, as seguintes fontes são utilizadas:
 -   CiteScore da [**Scopus**](https://www.scopus.com/sources)
 -   Webqualis da [**CAPES**](https://sucupira.capes.gov.br/sucupira/public/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.jsf)
 
-``` bash
-├── Metrics
-│   ├── Altmetric
-│   │   └── cropped-altmetric-symbol.png
-```
+A etapa inicial lê a planilha de classificação de periódicos em [Metrics/Qualis/](Metrics/Qualis/). Mantenha nessa pasta a versão que será usada na análise.
 
 ### **Impacto**
 
@@ -250,18 +119,11 @@ arquivos, siga as seguintes etapas:
 1. Utilize o link público do cadastro de cada docente no Sage Policy Profile.
 2. Faça o download do arquivo em formato CSV.
 3. Renomeie o arquivo com o nome do docente.
-4. Salve o arquivo na pasta *Impacto -> Sage Policy Profile*.
+4. Salve o arquivo na pasta `Impacto/Sage Policy Profiles/`.
 
-Ao completar esta etapa, a estrutura dos diretórios será esta:
+Exemplo de caminho para um arquivo CSV do docente
 
-``` bash
-├── Impacto
-│   ├── Sage Policy Profiles
-│   │   └── policy-impact-export-2024-01-07_DOCENTE_1.csv
-│   │   └── policy-impact-export-2024-01-07_DOCENTE_2.csv
-│   │   └── ...
-│   │   └── policy-impact-export-2024-01-07_DOCENTE_N.csv
-```
+`Impacto/Sage Policy Profiles/policy-impact-export-2024-01-07_DOCENTE_1.csv`
 
 ### **Currículo Lattes**
 
@@ -269,23 +131,16 @@ O **Observatório** utiliza arquivos XML exportados pela [Plataforma Lattes](htt
 arquivos, siga as seguintes etapas:
 
 1. Faça login na Plataforma Lattes.
-2. Exporte o currícuio em formato XML.
+2. Exporte o currículo em formato XML.
 3. Salve o arquivo na pasta *Lattes xml*.
 
-Ao completar esta etapa, a estrutura dos diretórios será esta:
+Exemplo de caminho para um currículo
 
-``` bash
-├── Lattes XML
-│   ├── lattes_DOCENTE_1.csv
-│   ├── lattes_DOCENTE_2.csv
-│   ├── lattes_DOCENTE_3.csv
-│   └── ...
-│   └── lattes_DOCENTE_N.csv
-```
+`Lattes xml/lattes_DOCENTE_1.xml`
 
-### **API**
+### APIs
 
-Para obter dados de métricas, as seguintes API são utilizadas:
+Para obter dados de métricas, são utilizadas as seguintes APIs:
 
 -   [**ORCID API**](https://info.orcid.org/documentation/features/public-api/)
     Para acesso a dados de *Invited positions*, *Membership*, *Services*, *Reviewer board*
@@ -294,25 +149,77 @@ Para obter dados de métricas, as seguintes API são utilizadas:
 
 -   [**CrossRef API**](https://github.com/ropensci/rcrossref) Para acesso a dados da CrossRef
 
-*Você pode configurar chaves de acesso para usar as APIs e obter as métricas. Acesse os sites acima para configurar o TOKEN, KEY e EMAIL.*
+Configure somente as credenciais dos serviços utilizados. No R, abra `file.edit("~/.Renviron")`, preencha as variáveis necessárias, salve e reinicie a sessão. Mantenha as credenciais fora do repositório e dos arquivos publicados.
 
-1.  No console do RStudio, digite "file.edit("~/.Renviron")".
-2.  Copie e cole as chaves conforme a seguir:
-
+```text
 ORCID_TOKEN="TOKEN"
-
 crossref_email="EMAIL"
-
-OPENAI_API_KEY="KEY"
-
 Elsevier_API="KEY"
+```
 
-3. Substitua TOKEN, KEY e EMAIL pelos respectivos dados.
-4. Salve e feche o arquivo .Renviron.
-5. Reinicie o RStudio.
+## Objetivos de Desenvolvimento Sustentável
 
+A [página ODS](https://ppgcr-unisuam.github.io/observatoriocr/ods.html) apresenta uma tabela geral e uma tabela para cada um dos 17 objetivos. Clique em uma fatia da rosca ou em um item da legenda para consultar as produções daquele objetivo. As tabelas permitem pesquisar, copiar e exportar os resultados em CSV ou PDF.
 
-## **Como usar**
+### Como interpretar os gráficos
+
+- **Cobertura da análise** indica quantas produções com DOI têm resumo disponível para análise.
+- **Proporção com ODS identificado** considera as produções com pelo menos um ODS entre aquelas cujo resumo foi analisado. Cada DOI entra uma vez nesse cálculo.
+- **Gráfico de rosca** mostra a distribuição das associações entre produções e ODS. Uma produção vinculada aos ODS 3 e 5 conta como uma produção e duas associações.
+- **Gráfico de barras** mostra o número de produções por objetivo. A soma das barras corresponde ao total no centro da rosca.
+
+### Como a classificação funciona
+
+1. [resumos-ods.R](Scripts/resumos-ods.R) extrai os DOIs da aba `Produções - Detalhes`, reúne os registros por DOI e busca os resumos no [Europe PMC](https://europepmc.org/). Quando o resumo não está disponível nessa fonte, consulta a [Crossref](https://www.crossref.org/).
+2. [classificar-ods.R](Scripts/classificar-ods.R) analisa localmente os resumos disponíveis com `text2sdg::detect_sdg()`, usando o modelo *Ensemble equal*. O texto é processado no idioma original, sem tradução. Como os termos de busca estão em inglês, a identificação pode ser menos sensível em outros idiomas. Consulte o [artigo sobre o text2sdg](https://journal.r-project.org/articles/RJ-2024-005/).
+3. [donut-ods.R](Scripts/donut-ods.R) gera a rosca das páginas inicial e ODS. Ambas utilizam a mesma classificação.
+
+**Nenhum ODS identificado** indica que o modelo analisou o resumo e não atribuiu um objetivo. Isso não exclui uma contribuição da pesquisa. **Consulta pendente**, **Falha na consulta** e **Resumo indisponível** indicam que o texto ainda não foi analisado.
+
+## Como gerar o site e os relatórios
+
+Salve seu trabalho e inicie uma sessão nova do R. O primeiro bloco de [1_inicio.Rmd](1_inicio.Rmd) limpa os objetos do ambiente em que é executado. A preparação inicial também consulta serviços externos e gera relatórios. Na ordem de renderização deste projeto, `index.Rmd` vem antes de `ods.Rmd`. Por isso, o segundo comando atualiza a página inicial com a classificação recém-gerada.
+
+```r
+# Gerar o site completo e atualizar a página inicial com o cache de ODS mais recente.
+rmarkdown::render_site()
+rmarkdown::render_site("index.Rmd")
+```
+
+O arquivo [_site.yml](_site.yml) define o menu e o diretório de saída `docs/`. Edite os arquivos de origem e renderize novamente para que as alterações permaneçam nas próximas versões.
+
+### Atualizar somente os ODS
+
+Com os dados gerais já preparados por `1_inicio.Rmd`, execute na ordem abaixo. A primeira página grava a classificação em `cache/ods/`. A segunda lê esse resultado para desenhar a rosca e o gráfico de barras.
+
+```r
+rmarkdown::render_site("ods.Rmd")
+rmarkdown::render_site("index.Rmd")
+```
+
+O arquivo `cache/ods-resumos.rds` guarda os resumos por DOI. Sem conexão, a análise usa os textos disponíveis localmente. Quando a rotina de consulta é executada com acesso à internet, ela tenta novamente os registros sem resumo após 30 dias. Se uma nova exportação da Sucupira não aparecer nas tabelas, mova apenas a pasta `cache/ods/` para fora do projeto e repita os dois comandos. Preserve o arquivo de resumos para evitar consultas repetidas.
+
+### Autoavaliação
+
+A etapa inicial identifica os períodos com dados da Sucupira e gera relatórios em HTML e PDF. Para atualizar um único período depois de preparar os dados, use os anos separados por ponto e vírgula no parâmetro `quadrienal.vigente`.
+
+```r
+rmarkdown::render(
+  "autoavaliacao.Rmd",
+  output_format = "all",
+  output_file = "autoavaliacao-2021-2024",
+  params = list(
+    quadrienal.vigente = "2021;2022;2023;2024",
+    render_document = TRUE
+  )
+)
+```
+
+Esse comando gera os arquivos na raiz do projeto. Confira a versão em `docs/` antes de publicar. O relatório consolidado tem um documento próprio, [consolidado.Rmd](consolidado.Rmd).
+
+## Publicação no GitHub Pages
+
+Antes de publicar, revise os arquivos que serão enviados ao GitHub, incluindo as planilhas em `PPG/` e as cópias em `docs/PPG/`. O [arquivo .gitignore](.gitignore) exclui `Sucupira/` e `cache/` do controle de versão, mas isso não protege dados reproduzidos nas tabelas ou nos relatórios.
 
 ### [**1. Registre uma conta do GitHub**](https://docs.github.com/pt/get-started/signing-up-for-github/signing-up-for-a-new-github-account)
 
@@ -345,11 +252,13 @@ Elsevier_API="KEY"
 
 *This tutorial teaches you to create R Markdown documents with RStudio and publish them via GitHub, using GitHub Pages.*
 
-## **Atualizacoes**
+## Atualizações
 
-O Observatório é atualizado periodicamente. Para receber atualizações no seu repositório, siga os passos 6.1 e 6.2 acima.
+1. Atualize as planilhas e confira os anos disponíveis. Se precisar recalcular indicadores, mova os caches correspondentes para uma pasta de trabalho fora do repositório antes de renderizar.
+2. Gere o site e confira `docs/index.html`, `docs/ods.html` e os relatórios dos períodos alterados. Teste os links do menu e compare as contagens da rosca, das barras e das tabelas.
+3. Revise as alterações com `git status` e `git diff`. Inclua os arquivos de origem e os resultados destinados à publicação no mesmo conjunto de alterações.
 
-## **Observatorios publicados**
+## Observatórios publicados
 
 ### **Modelo**
 
@@ -387,18 +296,18 @@ O Observatório é atualizado periodicamente. Para receber atualizações no seu
 
 ### [**UFMG**](https://ufmg.br) **\| Universidade Federal de Minas Gerais**
 
--   [**Observatório PPGCR**]() \| Programa de Pós-graduação em Ciências da Reabilitação
+-   **Observatório PPGCR** \| Programa de Pós-graduação em Ciências da Reabilitação
 
-### [**UFF**](https://www.uff.br) **\| Universidade Federal de Minas Gerais**
+### [**UFF**](https://www.uff.br) **\| Universidade Federal Fluminense**
 
 -   [**Observatório PPGCN**](https://ppgcn-uff.github.io/observatorio/) \| Programa de Pós-graduação em Ciências da Nutrição
 
 ### [**UNIEVANGÉLICA**](https://www4.unievangelica.edu.br) **\| Universidade Evangélica de Goiás**
 
--   [**Observatório PPGCF**]() \| Programa de Pós-graduação em Ciências Farmacêuticas
--   [**Observatório PPGMHR**]() \| Programa de Pós-graduação em Ciências do Movimento Humano e Reabilitação
--   [**Observatório PPGO**]() \| Programa de Pós-graduação em Odontologia
--   [**Observatório PPGSTMA**]() \| Programa de Pós-graduação em Sociedade, Tecnologia e Meio Ambiente
+-   **Observatório PPGCF** \| Programa de Pós-graduação em Ciências Farmacêuticas
+-   **Observatório PPGMHR** \| Programa de Pós-graduação em Ciências do Movimento Humano e Reabilitação
+-   **Observatório PPGO** \| Programa de Pós-graduação em Odontologia
+-   **Observatório PPGSTMA** \| Programa de Pós-graduação em Sociedade, Tecnologia e Meio Ambiente
 
 
 ## **FAQ**
@@ -414,5 +323,5 @@ O Observatório é atualizado periodicamente. Para receber atualizações no seu
 ## **Licença**
 
 <div style="text-align: center">
-  <p><b>Observatório</b> by <b>Arthur de Sa Ferreira</b> is licensed under an <a rel="license" data-spdx="Apache-2.0" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a></p>
+  <p><b>Observatório</b> by <b>Arthur de Sá Ferreira</b> is licensed under an <a rel="license" data-spdx="Apache-2.0" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a></p>
 </div>

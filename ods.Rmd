@@ -1,0 +1,343 @@
+---
+title: ODS
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    css:
+      - ./CSS/generic.css
+      - ./CSS/logo-above-toc.css
+      - ./CSS/main-color.css
+      - ./CSS/narrow-margins.css
+      - ./CSS/responsive.css
+---
+
+<!--set up-->
+```{r setup, include = FALSE, echo = FALSE, warning = FALSE, message = FALSE, fig.align = 'center', out.width = "100%", results = "hide"}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.align = 'center',
+  results = 'asis',
+  include = TRUE,
+  out.width = "100%",
+  knitr.kable.NA = '',
+  knitr.table.format = ifelse(knitr::is_html_output(), "html", "latex"),
+  webshot = "webshot",
+  dev = "png"
+)
+```
+
+<!--load caches-->
+```{r load-caches, echo = FALSE, include = FALSE}
+folders <- list.dirs(file.path("cache/"), full.names = FALSE, recursive = FALSE)
+for(folder in folders){
+    knitr::load_cache(label = folder, path = paste0(file.path("cache", folder), "/"))
+}
+```
+
+<!--script for inserting LOGO ABOVE THE TOC-->
+```{js}
+$(document).ready(function() {
+  $('#TOC').parent().prepend('<div id=\"nav_logo\"><img src="PPG/Images/logo-programa.png"></div>');
+  });
+```
+
+<!--script for sharing-->
+<p align="right">
+```{r share}
+home <- metadata$repository_url
+source("Scripts/social-media-sharing.R", local = knitr::knit_global())
+```
+</p>
+
+<br>
+
+## **Objetivos do Desenvolvimento Sustentável** {#ods}
+
+<!--script for generating HORIZONTAL LINE-->
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r, eval = !has.sucupira.files}
+cat('<br>')
+```
+
+<style>
+.ods-resumo {display:grid;grid-template-columns:minmax(0, 37%) 1fr;align-items:center;gap:2rem;margin:1.5em 0 2em}
+.ods-resumo svg {width:100%;max-width:360px;justify-self:center}
+.ods-resumo svg a:hover circle,.ods-resumo svg a:focus circle {stroke-width:56}
+.ods-legenda > * {display:grid;grid-template-columns:1fr 2.2em 4.6em;text-align:right;align-items:center;border-bottom:1px solid #dce3e7;padding:.48em 0;font-variant-numeric:tabular-nums}
+.ods-legenda > * > :first-child {text-align:left;display:flex;align-items:center;gap:.65em}
+.ods-legenda i {flex:none;width:.85em;height:.85em;border-radius:50%}
+.ods-legenda a:hover,.ods-legenda a:focus {background:#f1f5f8}
+@media(max-width:760px){.ods-resumo{grid-template-columns:1fr;gap:1rem}.ods-resumo svg{max-width:270px}}
+</style>
+
+```{r donut-ods, eval = has.sucupira.files, results = "asis"}
+source("Scripts/donut-ods.R", local = knitr::knit_global())
+titulos_ods <- grep("^## [*][*]ODS [0-9]+ ", readLines(knitr::current_input(), warn = FALSE), value = TRUE)
+titulos_ods <- sub("^## [*][*](.*)[*][*] .*", "\\1", titulos_ods)
+donut_ods(classificacao, titulos_ods)
+```
+
+```{r tabela-ods-geral, eval = has.sucupira.files}
+create_dt(tabela_ods, title = "Objetivos do Desenvolvimento Sustentável")
+```
+
+```{r fontes-ods, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+```{r preparar-tabelas-ods, eval = has.sucupira.files, include = FALSE}
+# Comparar rótulos completos para distinguir, por exemplo, ODS 1 de ODS 10.
+rotulos_ods <- strsplit(tabela_ods$ODS, ", ", fixed = TRUE)
+tabela_por_ods <- function(numero) {
+  rotulo <- paste("ODS", numero)
+  incluir <- vapply(rotulos_ods, function(x) rotulo %in% x, logical(1))
+  dados <- tabela_ods[incluir, , drop = FALSE]
+  widget <- create_dt(dados, title = rotulo)
+  widget$x$options$language$emptyTable <- "Nenhuma produção identificada entre os resumos analisados."
+  widget
+}
+```
+
+## **ODS 1 – Erradicação da pobreza** {#ods-1}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-1, eval = has.sucupira.files}
+tabela_por_ods(1)
+```
+
+```{r fontes-ods-1, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 2 – Fome zero e agricultura sustentável** {#ods-2}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-2, eval = has.sucupira.files}
+tabela_por_ods(2)
+```
+
+```{r fontes-ods-2, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 3 – Saúde e bem-estar** {#ods-3}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-3, eval = has.sucupira.files}
+tabela_por_ods(3)
+```
+
+```{r fontes-ods-3, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 4 – Educação de qualidade** {#ods-4}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-4, eval = has.sucupira.files}
+tabela_por_ods(4)
+```
+
+```{r fontes-ods-4, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 5 – Igualdade de gênero** {#ods-5}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-5, eval = has.sucupira.files}
+tabela_por_ods(5)
+```
+
+```{r fontes-ods-5, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 6 – Água potável e saneamento** {#ods-6}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-6, eval = has.sucupira.files}
+tabela_por_ods(6)
+```
+
+```{r fontes-ods-6, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 7 – Energia limpa e acessível** {#ods-7}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-7, eval = has.sucupira.files}
+tabela_por_ods(7)
+```
+
+```{r fontes-ods-7, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 8 – Trabalho decente e crescimento econômico** {#ods-8}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-8, eval = has.sucupira.files}
+tabela_por_ods(8)
+```
+
+```{r fontes-ods-8, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 9 – Indústria, inovação e infraestrutura** {#ods-9}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-9, eval = has.sucupira.files}
+tabela_por_ods(9)
+```
+
+```{r fontes-ods-9, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 10 – Redução das desigualdades** {#ods-10}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-10, eval = has.sucupira.files}
+tabela_por_ods(10)
+```
+
+```{r fontes-ods-10, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 11 – Cidades e comunidades sustentáveis** {#ods-11}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-11, eval = has.sucupira.files}
+tabela_por_ods(11)
+```
+
+```{r fontes-ods-11, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 12 – Consumo e produção responsáveis** {#ods-12}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-12, eval = has.sucupira.files}
+tabela_por_ods(12)
+```
+
+```{r fontes-ods-12, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 13 – Ação contra a mudança global do clima** {#ods-13}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-13, eval = has.sucupira.files}
+tabela_por_ods(13)
+```
+
+```{r fontes-ods-13, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 14 – Vida na água** {#ods-14}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-14, eval = has.sucupira.files}
+tabela_por_ods(14)
+```
+
+```{r fontes-ods-14, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 15 – Vida terrestre** {#ods-15}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-15, eval = has.sucupira.files}
+tabela_por_ods(15)
+```
+
+```{r fontes-ods-15, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 16 – Paz, justiça e instituições eficazes** {#ods-16}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-16, eval = has.sucupira.files}
+tabela_por_ods(16)
+```
+
+```{r fontes-ods-16, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>
+
+## **ODS 17 – Parcerias e meios de implementação** {#ods-17}
+
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-17, eval = has.sucupira.files}
+tabela_por_ods(17)
+```
+
+```{r fontes-ods-17, eval = has.sucupira.files}
+source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+<br>

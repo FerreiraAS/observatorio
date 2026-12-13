@@ -746,6 +746,29 @@ for (item in 1:nrow(issn.unique)) {
 # add to data.frame
 ```
 
+### **Produção ODS**
+
+```{r producao-ods, eval = has.sucupira.files, cache = TRUE, cache.path = "cache/ods/", cache.extra = list(curl::has_internet(), tools::md5sum(c("Scripts/classificar-ods.R", "Scripts/resumos-ods.R", "cache/ods-resumos.rds")))}
+sheet <- "Produções - Detalhes"
+source("Scripts/read-xlsx-sucupira.R", local = knitr::knit_global())
+source("Scripts/resumos-ods.R", local = knitr::knit_global())
+source("Scripts/classificar-ods.R", local = knitr::knit_global())
+source("Scripts/table-with-buttons.R", local = knitr::knit_global())
+
+produtos <- producao_ods(sucupira.raw)
+resumos <- resumos_ods(produtos$DOI)
+classificacao <- classificar_ods(resumos)
+tabela_ods <- produtos |>
+  dplyr::left_join(classificacao, by = "DOI") |>
+  dplyr::select(-analisado) |>
+  dplyr::mutate(
+    Título = htmltools::htmlEscape(Título),
+    Tipo = htmltools::htmlEscape(Tipo),
+    DOI = sprintf('<a href="https://doi.org/%s" target="_blank" rel="noopener">%s</a>',
+                  htmltools::htmlEscape(DOI, attribute = TRUE), htmltools::htmlEscape(DOI))
+  )
+```
+
 ## **Check HAS**
 
 ```{r has, cache = TRUE, cache.path = "cache/has/"}

@@ -5,7 +5,7 @@
 # 3. packup()
 
 # set default directory
-options(repos = list(CRAN = "http://cran.rstudio.com/"))
+options(repos = list(CRAN = "https://cran.rstudio.com/"))
 
 # set timeout to download packages, in seconds
 options(timeout = 360)
@@ -46,6 +46,8 @@ packs.cran <-
     "hrbrthemes",
     "htmlwidgets",
     "httpuv",
+    "xml2",
+    "htmltools",
     "httr",
     "igraph",
     "janitor",
@@ -81,6 +83,7 @@ packs.cran <-
     "svDialogs",
     "tau",
     "terra",
+    "text2sdg",
     "tidyverse",
     "tinytable",
     "tinytex",
@@ -101,76 +104,29 @@ packs.git <-
     "geobr",
     "packup",
     "rcrossref",
-    #    "retractcheck",
     "rscopus",
     "sf",
     "pacman"
     #    "textreadr"
   )
 
-# check if there is internet connection
-if (curl::has_internet()) {
-  for (i in seq_along(packs.cran)) {
-    if (!require(packs.cran[i],
-                 character.only = TRUE,
-                 quietly = TRUE)) {
-      install.packages(packs.cran[i],
-                       character.only = TRUE,
-                       dependencies = TRUE)
-    }
-  }
-  
-  if (!require("cssparser", character.only = TRUE, quietly = TRUE)) {
-    remotes::install_github('coolbutuseless/cssparser')
-  }
-  
-  if (!require("geobr", character.only = TRUE, quietly = TRUE)) {
-    remotes::install_github(
-      "ipeaGIT/geobr",
-      subdir = "r-package"
-    )
-  }
-  
-  if (!require("packup", character.only = TRUE, quietly = TRUE)) {
-    devtools::install_github("milesmcbain/packup")
-  }
-  
-  if (!require("rcrossref", character.only = TRUE, quietly = TRUE)) {
-    devtools::install_github("ropensci/rcrossref")
-  }
-  
-  # if (!require("rscopus", character.only = TRUE, quietly = TRUE)) {
-  #   devtools::install_github("muschellij2/rscopus")
-  # }
-  
-  if (!require("sf", character.only = TRUE, quietly = TRUE)) {
-    remotes::install_github("r-spatial/sf")
-  }
-  
-  # if (!require("pacman")) {
-  #   install.packages("pacman")
-  #   pacman::p_load_gh("trinker/textreadr")
-  # }
-  
-  # if (!require("retractcheck",
-  #              character.only = TRUE,
-  #              quietly = TRUE)) {
-  #   remotes::install_github("chartgerink/retractcheck")
-  # }
-  
-  # update TeX packages
-  tinytex::tlmgr_update()
-  
-  # install missing TeX packages
-  try(tinytex::parse_install("./autoavaliacao.log"), silent = TRUE)
-  try(tinytex::parse_packages("./autoavaliacao.log"), silent = TRUE)
-  
-  # update all packages
-  update.packages(checkBuilt = TRUE, ask = FALSE)
-}
-
-# load all libraries
+# Check dependencies without changing the local R or TeX installation during
+# document rendering. Install/update dependencies as a separate setup step.
 packs <- unique(c(packs.cran, packs.git))
+missing.packs <- packs[!vapply(
+  packs,
+  requireNamespace,
+  logical(1),
+  quietly = TRUE
+)]
+
+if (length(missing.packs) > 0) {
+  stop(
+    "Pacotes R ausentes: ",
+    paste(missing.packs, collapse = ", "),
+    ". Instale as dependências antes de renderizar os documentos."
+  )
+}
 
 for (i in seq_along(packs)) {
   library(packs[i], character.only = TRUE)

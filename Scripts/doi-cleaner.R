@@ -20,7 +20,7 @@ doi_cleaner <- function(dois) {
         clean_doi$DOI[j] <- gsub("DOI:", "", clean_doi$DOI[j])
       }
       if (length(grep("DOI ", clean_doi$DOI[j])) != 0) {
-        clean_doi$DOI[j] <- gsub("DOI:", "", clean_doi$DOI[j])
+        clean_doi$DOI[j] <- sub("^DOI\\s+", "", clean_doi$DOI[j], ignore.case = TRUE)
       }
       # remove 'http://dx.doi.org/' prefix
       if (length(grep("http://dx.doi.org/", clean_doi$DOI[j])) != 0) {
