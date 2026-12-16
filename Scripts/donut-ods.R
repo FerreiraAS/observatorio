@@ -4,9 +4,6 @@ cores_ods <- c("#E5243B", "#DDA63A", "#4C9F38", "#C5192D", "#FF3A21", "#26BDE2",
 
 donut_ods <- function(classificacao, titulos, no_index = FALSE) {
   analisados <- classificacao[classificacao$analisado, ]
-  pendentes <- sum(classificacao$ODS == "Tradução pendente", na.rm = TRUE)
-  cat(sprintf("<p>Produções analisadas: <strong>%d de %d</strong>. Aguardando tradução: %d.</p>\n\n",
-              nrow(analisados), nrow(classificacao), pendentes))
   if (!nrow(analisados)) return(invisible(NULL))
   rotulos <- strsplit(analisados$ODS, ", ", fixed = TRUE)
   n <- vapply(paste("ODS", 1:17), function(ods) {

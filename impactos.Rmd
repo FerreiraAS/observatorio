@@ -1715,6 +1715,62 @@ cat('\n\n')
 
 <br>
 
+### **Periódicos do PPG** {#periodicos-ppg}
+
+```{r metricas-periodicos, eval = has.metricas.doi.sucupira}
+source("Scripts/table-with-buttons.R", local = knitr::knit_global())
+
+# Usar o título do registro mais recente quando há várias grafias para o mesmo ISSN.
+indicadores_issn <- metricas_all_ID |>
+  dplyr::filter(!is.na(ISSN), nzchar(ISSN)) |>
+  dplyr::arrange(dplyr::desc(`Ano da Produção`), `ID da Produção`) |>
+  dplyr::distinct(ISSN, .keep_all = TRUE) |>
+  dplyr::left_join(
+    dplyr::select(produtos.sucupira, `ID da Produção`, Título),
+    by = "ID da Produção", relationship = "many-to-one"
+  ) |>
+  dplyr::transmute(
+    Periódico = trimws(Título), ISSN, Qualis,
+    CiteScore = as.numeric(CiteScore), `Ano CiteScore` = as.integer(CiteScore_year),
+    SJR = as.numeric(SJR), `Ano SJR` = as.integer(SJR_year)
+  ) |>
+  dplyr::arrange(Periódico, ISSN, .locale = "pt") |>
+  dplyr::mutate(Periódico = htmltools::htmlEscape(Periódico))
+
+tabela_issn <- create_dt(indicadores_issn, title = "Impactos - Periódicos do PPG", pageLength = 10)
+# Preservar a ordenação em português na abertura, inclusive para títulos acentuados.
+tabela_issn$x$options$order <- list()
+# Uma busca independente por coluna, sem a caixa de pesquisa global.
+tabela_issn$x$options$dom <- "Btip"
+tabela_issn$x$options$initComplete <- DT::JS(
+  "function() {
+     this.api().columns().every(function(i) {
+       var coluna = this;
+       var cabecalho = $(coluna.header());
+       var titulo = cabecalho.text().trim();
+       $('<input type=search>')
+         .addClass('form-control input-sm')
+         .attr({'aria-label': 'Pesquisar em ' + titulo, placeholder: 'Buscar'})
+         .css({width: '100%', minWidth: i === 0 ? '14em' : '6em', marginTop: '6px'})
+         .on('click keydown keypress', function(e) { e.stopPropagation(); })
+         .on('input', function() {
+           var valor = i === 3 || i === 5 ? this.value.replace(',', '.') : this.value;
+           coluna.search(valor, false, false).draw();
+         })
+         .appendTo(cabecalho);
+     });
+   }"
+)
+tabela_issn$x$options$buttons[[3]]$orientation <- "landscape"
+htmltools::div(style = "overflow-x: auto;", tabela_issn)
+```
+
+Cada ISSN aparece uma vez, com o título mais recente registrado na Sucupira. Campos vazios indicam métricas indisponíveis.
+
+**Fontes** — [Plataforma Sucupira e Qualis](https://sucupira.capes.gov.br), [Scopus](https://www.scopus.com/sources) e [SCImago](https://www.scimagojr.com).
+
+<br>
+
 ### **Periódicos institucionais**
 
 ```{r periodicos-ies, eval = has.periodicos}

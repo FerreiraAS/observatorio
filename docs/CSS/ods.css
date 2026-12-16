@@ -1,0 +1,144 @@
+/* Tabela de ODS por docente */
+#ods_docentes .gt_table {
+  min-width: 900px;
+}
+
+#ods_docentes #Docente, #ods_docentes td[headers~="Docente"] {
+  position: sticky;
+  left: 0;
+  background: white;
+  z-index: 1;
+}
+
+@media(max-width:540px) {
+  #ods_docentes .gt_table col:first-child {
+    width: 155px!important;
+  }
+}
+
+/* Gráfico de rosca */
+.ods-resumo {
+  display: grid;
+  grid-template-columns: minmax(0, 37%) 1fr;
+  align-items: center;
+  gap: 2rem;
+  margin: 1.5em 0 2em;
+}
+
+.ods-resumo svg {
+  width: 100%;
+  max-width: 360px;
+  justify-self: center;
+}
+
+.ods-resumo svg a:hover circle,.ods-resumo svg a:focus circle {
+  stroke-width: 56;
+}
+
+/* Legenda */
+.ods-legenda > * {
+  display: grid;
+  grid-template-columns: 1fr 2.2em 4.6em;
+  text-align: right;
+  align-items: center;
+  border-bottom: 1px solid #dce3e7;
+  padding: .48em 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ods-legenda > * > :first-child {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: .65em;
+}
+
+.ods-legenda i {
+  flex: none;
+  width: .85em;
+  height: .85em;
+  border-radius: 50%;
+}
+
+.ods-legenda a:hover,.ods-legenda a:focus {
+  background: #f1f5f8;
+}
+
+/* Gráfico em telas pequenas */
+@media(max-width:760px) {
+  .ods-resumo {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .ods-resumo svg {
+    max-width: 270px;
+  }
+}
+
+/* Mapa de objetivos por docente */
+.ods-mapa {
+  width: 100%;
+  margin: 1.2rem 0 2rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: #172735;
+}
+
+.ods-mapa th, .ods-mapa td {
+  padding: .55em .85em;
+  border: 1px solid #dce3e7;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.ods-mapa thead th {
+  background: #243d50;
+  color: white;
+}
+
+.ods-mapa thead th:first-child {
+  width: 35%;
+}
+
+.ods-mapa th[scope="rowgroup"] {
+  background: #e3edf2;
+}
+
+.ods-mapa th[scope="row"] {
+  background: #f6f9fa;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.ods-circulos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45em;
+}
+
+.ods-circulos a {
+  display: grid;
+  place-items: center;
+  width: 2.15em;
+  height: 2.15em;
+  border-radius: 50%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+.ods-circulos a:hover, .ods-circulos a:focus {
+  outline: 2px solid #243d50;
+  outline-offset: 2px;
+}
+
+.ods-ausente {
+  color: #586875;
+  font-size: .9em;
+}
+
+@media (max-width: 540px) {
+  .ods-mapa th, .ods-mapa td {padding: .5em}
+  .ods-mapa thead th:first-child {width: 42%}
+  .ods-circulos {font-size: 13px}
+}

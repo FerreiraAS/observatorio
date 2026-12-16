@@ -10,6 +10,7 @@ output:
       - ./CSS/main-color.css
       - ./CSS/narrow-margins.css
       - ./CSS/responsive.css
+      - ./CSS/ods.css
 ---
 
 <!--set up-->
@@ -64,17 +65,6 @@ source("Scripts/social-media-sharing.R", local = knitr::knit_global())
 cat('<br>')
 ```
 
-<style>
-.ods-resumo {display:grid;grid-template-columns:minmax(0, 37%) 1fr;align-items:center;gap:2rem;margin:1.5em 0 2em}
-.ods-resumo svg {width:100%;max-width:360px;justify-self:center}
-.ods-resumo svg a:hover circle,.ods-resumo svg a:focus circle {stroke-width:56}
-.ods-legenda > * {display:grid;grid-template-columns:1fr 2.2em 4.6em;text-align:right;align-items:center;border-bottom:1px solid #dce3e7;padding:.48em 0;font-variant-numeric:tabular-nums}
-.ods-legenda > * > :first-child {text-align:left;display:flex;align-items:center;gap:.65em}
-.ods-legenda i {flex:none;width:.85em;height:.85em;border-radius:50%}
-.ods-legenda a:hover,.ods-legenda a:focus {background:#f1f5f8}
-@media(max-width:760px){.ods-resumo{grid-template-columns:1fr;gap:1rem}.ods-resumo svg{max-width:270px}}
-</style>
-
 ```{r donut-ods, eval = has.sucupira.files, results = "asis"}
 source("Scripts/donut-ods.R", local = knitr::knit_global())
 titulos_ods <- grep("^## [*][*]ODS [0-9]+ ", readLines(knitr::current_input(), warn = FALSE), value = TRUE)
@@ -84,6 +74,33 @@ donut_ods(classificacao, titulos_ods)
 
 ```{r tabela-ods-geral, eval = has.sucupira.files}
 create_dt(tabela_ods, title = "Objetivos do Desenvolvimento Sustentável")
+```
+
+## **ODS por docente** {#ods-docentes}
+
+<!--script for generating HORIZONTAL LINE-->
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r tabela-ods-docentes, eval = has.sucupira.files}
+source("Scripts/docentes-ods.R", local = knitr::knit_global())
+arquivos_ods <- list.files("Sucupira", pattern = "[.]xlsx$", recursive = TRUE, full.names = TRUE)
+dados_docentes_ods <- contar_ods_docentes(classificacao, arquivos_ods)
+if (nrow(dados_docentes_ods) > 0) {
+  cat("Cada célula mostra o número de produções do docente associadas ao ODS. ",
+      "O vínculo corresponde ao ano da produção. Quem mudou de categoria aparece nos dois grupos, ",
+      "com as produções de cada período.\n\n", sep = "")
+  tabela_ods_docentes(dados_docentes_ods)
+}
+```
+
+<br>
+
+```{r grafico-ods-docentes, eval = has.sucupira.files}
+if (nrow(dados_docentes_ods) > 0) {
+  cat("Cada círculo representa um ODS presente em pelo menos uma produção. ",
+      "Selecione o círculo para ver todas as produções do programa associadas ao objetivo.\n\n", sep = "")
+  grafico_ods_docentes(dados_docentes_ods, cores_ods, titulos_ods)
+}
 ```
 
 ```{r fontes-ods, eval = has.sucupira.files}

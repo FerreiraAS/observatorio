@@ -2,3 +2,14 @@
 @viewport {
     width: device-width;
 }
+
+/* Manter os 17 objetivos acessíveis em telas menores. */
+.navbar .dropdown-menu:has(a[href$="ods.html#ods-17"]) {
+    max-height: 70vh;
+    overflow-y: auto;
+    max-width: 94vw;
+}
+.navbar .dropdown-menu a[href*="ods.html#ods"] {
+    white-space: normal;
+    min-width: min(22rem, 85vw);
+}
