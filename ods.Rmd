@@ -33,7 +33,8 @@ knitr::opts_chunk$set(
 ```{r load-caches, echo = FALSE, include = FALSE}
 folders <- list.dirs(file.path("cache/"), full.names = FALSE, recursive = FALSE)
 for(folder in folders){
-    knitr::load_cache(label = folder, path = paste0(file.path("cache", folder), "/"))
+    knitr::load_cache(label = if (folder == "ods") "producao-ods" else folder,
+                      path = paste0(file.path("cache", folder), "/"))
 }
 ```
 
@@ -99,7 +100,7 @@ tabela_por_ods <- function(numero) {
   incluir <- vapply(rotulos_ods, function(x) rotulo %in% x, logical(1))
   dados <- tabela_ods[incluir, , drop = FALSE]
   widget <- create_dt(dados, title = rotulo)
-  widget$x$options$language$emptyTable <- "Nenhuma produção identificada entre os resumos analisados."
+  widget$x$options$language$emptyTable <- "Nenhuma produção associada a este ODS."
   widget
 }
 ```

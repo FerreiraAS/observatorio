@@ -2001,7 +2001,8 @@ dados_ods <- knitr::load_cache("producao-ods", "classificacao", path = "cache/od
 if (is.data.frame(dados_ods) && any(dados_ods$analisado)) {
   hits_ods <- dados_ods |>
     dplyr::filter(analisado) |>
-    dplyr::transmute(document = factor(DOI), sdg = ODS, system = "Ensemble equal") |>
+    dplyr::transmute(document = factor(if ("id_producao" %in% names(dados_ods)) id_producao else DOI),
+                     sdg = ODS, system = "Ensemble equal") |>
     tidyr::separate_rows(sdg, sep = ", ") |>
     dplyr::filter(grepl("^ODS ([1-9]|1[0-7])$", sdg)) |>
     dplyr::mutate(sdg = sprintf("SDG-%02d", as.integer(sub("ODS ", "", sdg)))) |>
@@ -2043,7 +2044,7 @@ if (is.data.frame(dados_ods) && any(dados_ods$analisado)) {
 .ods-donut-index a:hover circle,.ods-donut-index a:focus circle {stroke-width:56}
 </style>
 
-```{r sintese-ods-donut, eval = has.sucupira.files && !is.null(grafico_ods), results = "asis"}
+```{r sintese-ods-donut, eval = has.sucupira.files && is.data.frame(dados_ods), results = "asis"}
 source("Scripts/donut-ods.R", local = knitr::knit_global())
 titulos_ods <- grep("^## [*][*]ODS [0-9]+ ", readLines("ods.Rmd", warn = FALSE), value = TRUE)
 titulos_ods <- sub("^## [*][*](.*)[*][*] .*", "\\1", titulos_ods)

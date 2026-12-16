@@ -378,6 +378,13 @@ has.politicas <-
   )
 ```
 
+```{r try-politicas-ia}
+has.politicas.ia <-
+  !BBmisc::is.error(try(readxl::read_excel("PPG/Políticas IA.xlsx", sheet = 1),
+                silent = TRUE)
+  )
+```
+
 ```{r try-premio-capes}
 has.premio.capes <-
   !BBmisc::is.error(try(readxl::read_excel("PPG/Prêmio CAPES de Tese.xlsx", sheet = 1),
@@ -748,24 +755,31 @@ for (item in 1:nrow(issn.unique)) {
 
 ### **Produção ODS**
 
-```{r producao-ods, eval = has.sucupira.files, cache = TRUE, cache.path = "cache/ods/", cache.extra = list(curl::has_internet(), tools::md5sum(c("Scripts/classificar-ods.R", "Scripts/resumos-ods.R", "cache/ods-resumos.rds")))}
+```{r producao-ods, eval = has.sucupira.files, cache = TRUE, cache.path = "cache/ods/", cache.rebuild = file.exists("cache/ods-traducao-pendente"), cache.extra = list(any(file.exists(Sys.getenv(c("GL_AUTH", "GOOGLE_APPLICATION_CREDENTIALS")))), if (file.exists("cache/ods-ingles.rds")) tools::md5sum("cache/ods-ingles.rds"), curl::has_internet(), tools::md5sum(c("Scripts/classificar-ods.R", "Scripts/idioma-ods.js", "Scripts/resumos-ods.R", "cache/ods-resumos.rds")))}
 sheet <- "Produções - Detalhes"
 source("Scripts/read-xlsx-sucupira.R", local = knitr::knit_global())
 source("Scripts/resumos-ods.R", local = knitr::knit_global())
 source("Scripts/classificar-ods.R", local = knitr::knit_global())
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
 
-produtos <- producao_ods(sucupira.raw)
+produtos <- producao_ods(sucupira.raw, produtos.sucupira)
 resumos <- resumos_ods(produtos$DOI)
-classificacao <- classificar_ods(resumos)
+classificacao <- produtos |>
+  dplyr::left_join(resumos, by = "DOI", na_matches = "never") |>
+  classificar_ods()
+# Reprocessar pendências na próxima execução mesmo se a API falhar no primeiro lote.
+if (any(classificacao$ODS == "Tradução pendente") && nzchar(chave_google_ods())) {
+  invisible(file.create("cache/ods-traducao-pendente"))
+} else if (file.exists("cache/ods-traducao-pendente")) {
+  unlink("cache/ods-traducao-pendente")
+}
 tabela_ods <- produtos |>
-  dplyr::left_join(classificacao, by = "DOI") |>
-  dplyr::select(-analisado) |>
+  dplyr::left_join(dplyr::select(classificacao, -DOI), by = "id_producao", relationship = "one-to-one") |>
+  dplyr::select(-analisado, -id_producao) |>
   dplyr::mutate(
     Título = htmltools::htmlEscape(Título),
     Tipo = htmltools::htmlEscape(Tipo),
-    DOI = sprintf('<a href="https://doi.org/%s" target="_blank" rel="noopener">%s</a>',
-                  htmltools::htmlEscape(DOI, attribute = TRUE), htmltools::htmlEscape(DOI))
+    DOI = doi_html_ods(DOI)
   )
 ```
 
@@ -806,6 +820,7 @@ has.metodologia <- as.logical(has.metodologia)
 has.periodicos <- as.logical(has.periodicos)
 has.planejamento <- as.logical(has.planejamento)
 has.politicas <- as.logical(has.politicas)
+has.politicas.ia <- as.logical(has.politicas.ia)
 has.premios <- as.logical(has.premios)
 has.premio.capes <- as.logical(has.premio.capes)
 has.producao <- as.logical(has.producao)

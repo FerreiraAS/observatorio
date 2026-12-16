@@ -477,6 +477,61 @@ cat('<br><a style="float:right" href="#top"><b>Início &nbsp;</b>', fontawesome:
 
 <br>
 
+## **Políticas de pesquisa com IA** {#politicas-ia .tabset}
+
+<!--script for generating HORIZONTAL LINE-->
+<hr style="height:2px;border-width:0;color:black;background-color:black">
+
+```{r, eval = !has.politicas.ia}
+cat('<br>')
+```
+
+```{r politicas.ia, eval = has.politicas.ia}
+# initialize all sheets
+abas <- readxl::excel_sheets("PPG/Políticas IA.xlsx")
+
+# display each sheet in a tab
+for (j in 1:length(abas)) {
+  cat('\n\n<!-- -->\n\n')
+  cat(paste0('### **', abas[j], '**'))
+  cat('\n\n<!-- -->\n\n')
+  politicas.ia.raw <-
+    readxl::read_excel("PPG/Políticas IA.xlsx",
+                       sheet = abas[j],
+                       col_types = c("text"))
+  
+  # replace the link by a tag
+  Abrir <- matrix(NA, nrow = dim(politicas.ia.raw)[1])
+  colnames(Abrir) <- "Abrir"
+  # add hyperlinks
+  for (i in 1:dim(politicas.ia.raw)[1]) {
+    if (!is.na(politicas.ia.raw[i, 3])) {
+      Abrir[i] <-
+        paste0('<a href="',
+               politicas.ia.raw[i, 3],
+               '" target="_blank"',
+               '>',
+               # fontawesome icon
+               fontawesome::fa("up-right-from-square"),
+               '</a>')
+    }
+  }
+  politicas.ia.raw <- cbind(politicas.ia.raw[, -3], Abrir)
+  
+  politicas.ia.raw <- politicas.ia.raw[order(politicas.ia.raw[, 1], decreasing = TRUE),]
+  
+  # print table
+  source("Scripts/table-with-buttons.R", local = knitr::knit_global())
+  cat(knitr::knit_print(create_dt(politicas.ia.raw, title = paste0("Políticas de pesquisa com IA - ", abas[j]))))
+
+  # print end of tab rows
+  cat('\n\n')
+  cat('<br><a style="float:right" href="#top"><b>Início &nbsp;</b>', fontawesome::fa("circle-arrow-up"), '</a><br>')
+}
+```
+
+<br>
+
 ## **Financiadores** {#financiadores .tabset}
 
 <!--script for generating HORIZONTAL LINE-->

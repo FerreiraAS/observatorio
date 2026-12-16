@@ -40,6 +40,7 @@ packs.cran <-
     "ggraph",
     "ggtext",
     "ggwordcloud",
+    "googleLanguageR",
     "grid",
     "gridExtra",
     "gtsummary",

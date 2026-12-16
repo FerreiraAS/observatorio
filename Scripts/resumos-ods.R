@@ -1,5 +1,4 @@
-# Uma linha por DOI, independentemente do número de autores e registros na Sucupira.
-producao_ods <- function(detalhes) {
+producao_ods <- function(detalhes, producoes = detalhes) {
   x <- detalhes[detalhes[["Item de Detalhamento"]] %in% c("Número do DOI", "URL do DOI"), ]
   valor <- tolower(trimws(x[["Valor do Item de Detalhamento"]]))
   valor <- gsub("/[[:space:]]+", "/", gsub("%2f", "/", valor, fixed = TRUE))
@@ -10,14 +9,27 @@ producao_ods <- function(detalhes) {
   # Número truncado na Sucupira. A URL informada coincide com openalex.org/W4205583419.
   truncado <- x[["ID da Produção"]] %in% "10923033" & x$DOI %in% "10.15406/mojsm.2020.04.0009"
   x$DOI[truncado] <- "10.15406/mojsm.2020.04.00099"
-  x |>
+  dois <- x |>
     dplyr::filter(!is.na(DOI)) |>
     dplyr::arrange(`ID da Produção`, `Item de Detalhamento` != "Número do DOI") |>
     dplyr::distinct(`ID da Produção`, .keep_all = TRUE) |>
-    dplyr::transmute(Ano = `Ano da Produção`, Título = `Nome da Produção`,
-                     Tipo = `Tipo de Produção`, DOI) |>
-    dplyr::arrange(dplyr::desc(Ano), Título) |>
-    dplyr::distinct(DOI, .keep_all = TRUE)
+    dplyr::select(`ID da Produção`, DOI)
+
+  # Cada ID conta uma vez, inclusive quando o DOI ou o título se repete.
+  producoes |>
+    dplyr::filter(!is.na(`ID da Produção`), nzchar(trimws(`ID da Produção`))) |>
+    dplyr::distinct(`ID da Produção`, .keep_all = TRUE) |>
+    dplyr::select(`ID da Produção`, Ano = `Ano da Produção`, Título = `Nome da Produção`,
+                  Tipo = `Tipo de Produção`) |>
+    dplyr::left_join(dois, by = "ID da Produção") |>
+    dplyr::rename(id_producao = `ID da Produção`) |>
+    dplyr::arrange(dplyr::desc(Ano), Título)
+}
+
+doi_html_ods <- function(doi) {
+  ifelse(is.na(doi), "—",
+         sprintf('<a href="https://doi.org/%s" target="_blank" rel="noopener">%s</a>',
+                 htmltools::htmlEscape(doi, attribute = TRUE), htmltools::htmlEscape(doi)))
 }
 
 limpar_resumo <- function(texto) {
@@ -78,6 +90,7 @@ consultar_ods <- function(dois) {
 
 resumos_ods <- function(dois, arquivo = "cache/ods-resumos.rds",
                         online = curl::has_internet(), consultar = consultar_ods) {
+  dois <- unique(dois[!is.na(dois) & nzchar(trimws(dois))])
   cache <- if (file.exists(arquivo)) readRDS(arquivo) else data.frame()
   if (nrow(cache)) {
     # Reconsultar registros sem resumo após 30 dias.

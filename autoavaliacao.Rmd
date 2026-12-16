@@ -14431,29 +14431,37 @@ classificacao_ods <- knitr::load_cache(
 tabelas_ods <- list()
 disponivel_ods <- has.sucupira.files && is.data.frame(classificacao_ods)
 if (disponivel_ods) {
+  produtos_ods <- cache_ods$produtos
+  # Manter a leitura do cache anterior até a próxima atualização de 1_inicio.
+  cache_por_id <- "id_producao" %in% names(classificacao_ods)
+  if (!cache_por_id) {
+    produtos_ods$id_producao <- produtos_ods$DOI
+    classificacao_ods$id_producao <- classificacao_ods$DOI
+  }
   linhas_periodo_ods <- produtos.detalhes.sucupira |>
     dplyr::filter(`Ano da Produção` %in% quadrienal.vigente,
                   !is.na(`Linha de Pesquisa`), nzchar(trimws(`Linha de Pesquisa`))) |>
-    dplyr::transmute(Ano = as.character(`Ano da Produção`), DOI = tolower(trimws(DOI)),
+    dplyr::transmute(Ano = as.character(`Ano da Produção`),
+                     id_producao = if (cache_por_id) as.character(`ID da Produção`) else tolower(trimws(DOI)),
                      linha = stringr::str_squish(`Linha de Pesquisa`)) |>
     dplyr::distinct()
   nomes_linhas_ods <- sort(setdiff(unique(linhas_periodo_ods$linha), "PROJETO ISOLADO"))
-  vinculos_doi_ods <- dplyr::filter(linhas_periodo_ods, !is.na(DOI), nzchar(DOI))
+  vinculos_producao_ods <- dplyr::filter(linhas_periodo_ods, !is.na(id_producao), nzchar(id_producao))
   # Na listagem detalhada, reunir as linhas de cada produção em uma única célula.
-  linhas_ods <- vinculos_doi_ods |>
-    dplyr::group_by(Ano, DOI) |>
+  linhas_ods <- vinculos_producao_ods |>
+    dplyr::group_by(Ano, id_producao) |>
     dplyr::summarise(`Linha de pesquisa` = paste(sort(linha), collapse = ", "), .groups = "drop")
 
-  analisados_ods <- cache_ods$produtos |>
+  analisados_ods <- produtos_ods |>
     dplyr::filter(Ano %in% quadrienal.vigente) |>
-    dplyr::inner_join(classificacao_ods, by = "DOI") |>
+    dplyr::inner_join(dplyr::select(classificacao_ods, -DOI), by = "id_producao") |>
     dplyr::filter(analisado)
-  n_analisados_ods <- dplyr::n_distinct(analisados_ods$DOI)
+  n_analisados_ods <- dplyr::n_distinct(analisados_ods$id_producao)
   producoes_ods <- analisados_ods |>
     tidyr::separate_rows(ODS, sep = ",\\s*") |>
     dplyr::filter(ODS %in% paste("ODS", 1:17)) |>
-    dplyr::distinct(ODS, DOI, .keep_all = TRUE) |>
-    dplyr::left_join(linhas_ods, by = c("Ano", "DOI")) |>
+    dplyr::distinct(ODS, id_producao, .keep_all = TRUE) |>
+    dplyr::left_join(linhas_ods, by = c("Ano", "id_producao")) |>
     dplyr::mutate(`Linha de pesquisa` = dplyr::coalesce(`Linha de pesquisa`, "Não informada")) |>
     dplyr::arrange(`Linha de pesquisa`, dplyr::desc(Ano), Título)
 
@@ -14488,15 +14496,15 @@ cat('\n\n')
 if (knitr::is_html_output()) cat("##### **Síntese dos ODS**\n\n")
 total_ods <- sum(sintese_ods$N)
 if (n_analisados_ods > 0) {
-  cat(sprintf("Das %d produções com resumo analisado, %d tiveram pelo menos um Objetivo de Desenvolvimento Sustentável (ODS) identificado pelo text2sdg. ",
-              n_analisados_ods, dplyr::n_distinct(producoes_ods$DOI)))
+  cat(sprintf("Das %d produções analisadas, %d tiveram pelo menos um Objetivo de Desenvolvimento Sustentável (ODS) identificado pelo text2sdg. ",
+              n_analisados_ods, dplyr::n_distinct(producoes_ods$id_producao)))
   if (total_ods > 0) {
     cat("Cada produção conta uma vez por objetivo. Os percentuais representam a participação de cada ODS no total de associações.\n\n")
   } else {
     cat("Sem associações, os percentuais não se aplicam.\n\n")
   }
 } else {
-  cat("Não há resumos analisados para o período. Os indicadores não estão disponíveis.\n\n")
+  cat("Não há produções analisadas para o período. Os indicadores não estão disponíveis.\n\n")
 }
 
 if (knitr::is_latex_output()) {
@@ -14505,7 +14513,7 @@ if (knitr::is_latex_output()) {
   cat('<div style="display:flex;align-items:center;flex-wrap:wrap;gap:1em">\n\n<div style="flex:1 1 220px;max-width:340px;margin:auto">\n\n')
 }
 
-# A mesma contagem por DOI e objetivo alimenta o gráfico, a síntese e as tabelas detalhadas.
+# A mesma contagem por produção e objetivo alimenta o gráfico, a síntese e as tabelas detalhadas.
 source("Scripts/donut-ods.R", local = knitr::knit_global())
 donut_relatorio_ods(sintese_ods$N, n_analisados_ods)
 
@@ -14535,16 +14543,16 @@ if (knitr::is_html_output()) {
   print(quadro_ods, output = "latex")
   cat("\n\n", knitr::raw_latex("\\end{minipage}"), "\n\n", sep = "")
 }
-cat("**Fontes**: Plataforma Sucupira, Europe PMC, Crossref e text2sdg.\n\n")
+cat("**Fontes**: Plataforma Sucupira, Europe PMC, Crossref, Google Cloud Translation e text2sdg.\n\n")
 ```
 
 ```{r 3-2-2-ods-linhas, eval = render_document && disponivel_ods, results = 'asis'}
 # Preservar as linhas do período mesmo quando nenhuma produção recebeu um ODS.
 vinculos_ods <- producoes_ods |>
-  dplyr::select(Ano, DOI, ODS) |>
-  dplyr::left_join(vinculos_doi_ods, by = c("Ano", "DOI"), relationship = "many-to-many") |>
+  dplyr::select(Ano, id_producao, ODS) |>
+  dplyr::left_join(vinculos_producao_ods, by = c("Ano", "id_producao"), relationship = "many-to-many") |>
   dplyr::mutate(linha = dplyr::coalesce(linha, "Não informada")) |>
-  dplyr::distinct(ODS, DOI, linha)
+  dplyr::distinct(ODS, id_producao, linha)
 
 colunas_ods <- union(nomes_linhas_ods, sort(unique(vinculos_ods$linha)))
 if (length(colunas_ods)) {
@@ -14558,11 +14566,11 @@ if (length(colunas_ods)) {
   matriz_ods[nrow(matriz_ods) + 1L, ] <- as.list(c("Total de associações", colSums(contagens_ods), total_ods))
   if (!n_analisados_ods) matriz_ods[, -1] <- "—"
   titulo_matriz <- "Objetivos de Desenvolvimento Sustentável por linha de pesquisa"
-  nota_matriz <- "Cada célula indica o número de produções distintas por DOI associadas ao objetivo e à linha de pesquisa."
+  nota_matriz <- "Cada célula indica o número de produções distintas associadas ao objetivo e à linha de pesquisa."
   if (any(rowSums(contagens_ods) > sintese_ods$N)) {
-    nota_matriz <- paste(nota_matriz, "Uma produção pode integrar várias linhas. O total de cada objetivo conta cada DOI uma única vez.")
+    nota_matriz <- paste(nota_matriz, "Uma produção pode integrar várias linhas. O total de cada objetivo conta cada produção uma única vez.")
   }
-  if (!n_analisados_ods) nota_matriz <- "Não há resumos analisados para o período."
+  if (!n_analisados_ods) nota_matriz <- "Não há produções analisadas para o período."
   alinhamento <- paste0("l", strrep("c", ncol(matriz_ods) - 1))
   if (knitr::is_html_output()) {
     cat("##### **Linhas de pesquisa**\n\n")
@@ -14588,7 +14596,7 @@ if (length(colunas_ods)) {
     cat("\n\n\\endgroup\n\n")
   }
   cat("\n\n", nota_matriz, "\n\n", sep = "")
-  cat("**Fontes**: Plataforma Sucupira, Europe PMC, Crossref e text2sdg.\n\n")
+  cat("**Fontes**: Plataforma Sucupira, Europe PMC, Crossref, Google Cloud Translation e text2sdg.\n\n")
 }
 ```
 
@@ -14597,12 +14605,15 @@ if (!disponivel_ods) {
   cat("A classificação por ODS ainda não está disponível.\n\n")
 } else if (length(tabelas_ods)) {
   larguras_ods <- c(0.07, 0.22, 0.44, 0.27) * (29 - 3 - 3)
+  source("Scripts/resumos-ods.R", local = cache_ods)
   for (titulo_ods in names(tabelas_ods)) {
     dados_ods <- as.data.frame(tabelas_ods[[titulo_ods]], check.names = FALSE)
     if (knitr::is_html_output()) {
       cat("##### **", sub(" – .*", "", titulo_ods), "**\n\n", sep = "")
+      dados_ods[1:3] <- lapply(dados_ods[1:3], htmltools::htmlEscape)
+      dados_ods$DOI <- cache_ods$doi_html_ods(dados_ods$DOI)
       tabela_ods_html <- knitr::kable(
-        dados_ods, format = "html", caption = titulo_ods, align = "l", row.names = FALSE
+        dados_ods, format = "html", escape = FALSE, caption = titulo_ods, align = "l", row.names = FALSE
       ) |>
         kableExtra::kable_styling(
           bootstrap_options = c("striped", "hover", "condensed", "responsive"),
@@ -14610,13 +14621,13 @@ if (!disponivel_ods) {
         ) |>
         kableExtra::column_spec(1:4, width = paste0(larguras_ods, "cm")) |>
         kableExtra::column_spec(1, bold = TRUE) |>
-        kableExtra::column_spec(4, link = paste0("https://doi.org/", dados_ods$DOI),
-                                extra_css = "overflow-wrap:anywhere;") |>
+        kableExtra::column_spec(4, extra_css = "overflow-wrap:anywhere;") |>
         kableExtra::row_spec(0, bold = TRUE) |>
         kableExtra::footnote(general_title = "Fontes: ",
-                             general = "Plataforma Sucupira, Europe PMC, Crossref e text2sdg.")
+                             general = "Plataforma Sucupira, Europe PMC, Crossref, Google Cloud Translation e text2sdg.")
       print(tabela_ods_html)
     } else if (knitr::is_latex_output()) {
+      dados_ods$DOI[is.na(dados_ods$DOI)] <- "—"
       if (titulo_ods == names(tabelas_ods)[1]) {
         cat("\\blandscape\n\n")
       } else {
@@ -14629,7 +14640,7 @@ if (!disponivel_ods) {
         tinytable::style_tt(i = 0, j = 1:4, bold = TRUE) |>
         tinytable::style_tt(i = seq_len(nrow(dados_ods)), j = 1, bold = TRUE)
       print(tabela_ods_pdf, output = "latex")
-      cat("\n\n\\textbf{Fontes}: Plataforma Sucupira, Europe PMC, Crossref e text2sdg.\n\n")
+      cat("\n\n\\textbf{Fontes}: Plataforma Sucupira, Europe PMC, Crossref, Google Cloud Translation e text2sdg.\n\n")
     }
     cat("\n\n")
   }

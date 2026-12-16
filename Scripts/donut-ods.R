@@ -4,13 +4,16 @@ cores_ods <- c("#E5243B", "#DDA63A", "#4C9F38", "#C5192D", "#FF3A21", "#26BDE2",
 
 donut_ods <- function(classificacao, titulos, no_index = FALSE) {
   analisados <- classificacao[classificacao$analisado, ]
-  if (!nrow(analisados)) return(cat("Ainda não há resumos analisados.\n\n"))
+  pendentes <- sum(classificacao$ODS == "Tradução pendente", na.rm = TRUE)
+  cat(sprintf("<p>Produções analisadas: <strong>%d de %d</strong>. Aguardando tradução: %d.</p>\n\n",
+              nrow(analisados), nrow(classificacao), pendentes))
+  if (!nrow(analisados)) return(invisible(NULL))
   rotulos <- strsplit(analisados$ODS, ", ", fixed = TRUE)
   n <- vapply(paste("ODS", 1:17), function(ods) {
     sum(vapply(rotulos, function(x) ods %in% x, logical(1)))
   }, integer(1))
   total <- sum(n)
-  if (!total) return(cat("Nenhum ODS identificado nos resumos analisados.\n\n"))
+  if (!total) return(cat("Nenhum ODS identificado nas produções analisadas.\n\n"))
   com_ods <- sum(startsWith(analisados$ODS, "ODS "))
   pct <- function(x) paste0(formatC(100 * x, digits = 1, format = "f", decimal.mark = ","), "%")
   ids <- which(n > 0)
