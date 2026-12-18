@@ -1,19 +1,6 @@
 W <- 8.27
 H <- 11.69
 
-# define font family
-extrafont::loadfonts(device = "all")
-
-grDevices::quartzFonts(
-  ComputerModern = c(
-    "Computer Modern",
-    "Computer Modern Bold",
-    "Computer Modern Oblique",
-    "Computer Modern BoldOblique"
-  )
-)
-par(family = 'ComputerModern')
-
 texto <- paste0(
   "Citação:",
   "\n\n",
@@ -33,7 +20,7 @@ texto <- paste0(
   ),
   ". ",
   "Relatório de autoavaliação elaborado computacionalmente pelo Observatório do Programa disponível em ",
-  yaml::read_yaml(file = "./_site.yml")$href,
+  yaml::read_yaml("_programa.yml")$href,
   ". ",
   paste0("Atualizado em ", format(Sys.Date(), "%d/%m/%Y")),
   ". ",
@@ -58,7 +45,7 @@ df <- data.frame(
   check.names = FALSE
 )
 
-ggplot2::ggplot(df) +
+citacao <- ggplot2::ggplot(df) +
   ggplot2::aes(
     x,
     y,
@@ -79,29 +66,12 @@ ggplot2::ggplot(df) +
     panel.background = ggplot2::element_rect(fill = 'white', colour = 'white')
   )
 
+# Gravar o texto diretamente no PDF para permitir seleção e cópia após o LaTeX.
 ggplot2::ggsave(
-  "PPG/Images/Cover-2.png",
+  "PPG/Images/Cover-2.pdf",
+  plot = citacao,
+  device = grDevices::cairo_pdf,
   width = W,
   height = H,
-  units = "in",
-  dpi = 300
+  units = "in"
 )
-
-# save PDF
-grDevices::pdf(file = "PPG/Images/Cover-2.pdf",
-               width = W,
-               height = H)
-img <- png::readPNG("PPG/Images/Cover-2.png")
-img <- grDevices::as.raster(img[, , 1:3])
-par(
-  mar = c(0, 0, 0, 0),
-  oma = c(0, 0, 0, 0),
-  omi = c(0, 0, 0, 0),
-  mai = c(0, 0, 0, 0),
-  bg = "white"
-)
-plot(img)
-grDevices::dev.off()
-
-# delete png file
-unlink("PPG/Images/Cover-2.png")

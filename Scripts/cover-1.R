@@ -1,19 +1,6 @@
 W <- 8.27
 H <- 11.69
 
-# define font family
-extrafont::loadfonts(device = "all")
-
-grDevices::quartzFonts(
-  ComputerModern = c(
-    "Computer Modern",
-    "Computer Modern Bold",
-    "Computer Modern Oblique",
-    "Computer Modern BoldOblique"
-  )
-)
-par(family = 'ComputerModern')
-
 grDevices::png(
   file = "PPG/Images/Cover-1.png",
   width = W,

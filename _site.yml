@@ -3,23 +3,30 @@ title: Observatório
 date: '`r format(Sys.Date())`'
 author:
   - name: Arthur de Sá Ferreira
-  - email: "arthur_sf@icloud.com"
-repository_url: https://github.com/FerreiraAS
+repository_url: !expr yaml::read_yaml("_programa.yml")$repository_url
 creative_commons: CC BY-NC
 output_dir: docs
-includes:
+include:
   - header.html
   - google-translate.html
   - footer.html
-excludes:
+exclude:
   - CITATION.bib
   - LICENSE (Apache).txt
   - repository-open-graph-observatorio.png
+  # A exclusão de recursos não impede a renderização de um .Rmd.
   - 1_inicio.html
   - 2_caches.html
-  - autoavaliacao.log
+  - "*.log"
+  - "**/*.log"
   - cache
+  - Impacto
+  - "Lattes xml"
+  - _Modelos
+  - "*.zip"
   - Metrics
+  # Scripts/site.R copia apenas os dois logotipos após a renderização.
+  - PPG
   - Scripts
   - Sucupira
   - tex
@@ -90,7 +97,7 @@ navbar:
         - text: "Encerrados"
           href: [pessoas.html#encerrados]
         - text: "Bacharelado"
-          href: [pessoas.html#bacharelado]
+          href: [pessoas.html#graduacao]
         - text: "Grupos de pesquisa"
           href: [pessoas.html#grupos-pesquisa]
         - text: "Participantes externos"
@@ -193,7 +200,7 @@ navbar:
         - text: "Impacto científico"
           href: [impactos.html#impacto-cientifico]
         - text: "Impacto tecnológico/econômico"
-          href: [impactos.html#impacto-tecnologico]
+          href: [impactos.html#impacto-tecnologico-economico]
         - text: "Impacto sociocultural"
           href: [impactos.html#impacto-sociocultural]
         - text: "Ações durante a pandemia"
@@ -274,30 +281,9 @@ navbar:
         - text: "2010-2012"
           icon: "fa-file-pdf"
           href: [autoavaliacao-2010-2012.pdf]
-  right:
-    - text: ""
-      icon: "fa-share-nodes"
-      menu:
-        - text: "E-mail"
-          icon: "fa-envelope"
-          href: [mailto:arthur_sf@icloud.com]
-        - text: "Site"
-          icon: "fa-globe"
-          href: [https://orcid.org/0000-0001-7014-2002]
-        - text: "Instagram"
-          icon: "fa-instagram"
-          href: [https://www.instagram.com/arthur.sa.ferreira]
-        - text: "Facebook"
-          icon: "fa-facebook"
-          href: [https://pt-br.facebook.com/arthur.sa.ferreira]
-        - text: "Observatório CAPES"
-          icon: "fa-binoculars"
-          href: [https://sucupira-beta.capes.gov.br/sucupira4/observatorio/detalhamento/programas/]
-    - text: ""
-      icon: "fa-github"
-      href: [https://github.com/FerreiraAS/observatorio]
+  right: !expr yaml::read_yaml("_programa.yml")$navbar$right
 
-href: https://ferreiraas.github.io/observatorio/
+href: !expr yaml::read_yaml("_programa.yml")$href
 
 output:
   html_document:
@@ -306,7 +292,7 @@ output:
     includes:
       in_header: [favicon.html, header.html]
       before_body: [google-translate.html]
-      after_body: [footer.html]
+    pandoc_args: ["--lua-filter=Scripts/rodape.lua"]
     css:
       - ./CSS/index.css
       - ./CSS/generic.css
@@ -319,9 +305,9 @@ output:
     toc_float: true
     edit: null
     sharing:
-      facebook: true
-      twitter: true
-      google: true
+      facebook: yes
+      twitter: yes
+      google: yes
       all:
         - facebook
         - twitter

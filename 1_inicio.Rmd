@@ -66,9 +66,9 @@ source("Scripts/custom-yaml.R", local = knitr::knit_global())
 
 ## **Metadata**
 
-```{r metadata, cache = TRUE, cache.path = "cache/metadata/"}
+```{r metadata, cache = TRUE, cache.path = "cache/metadata/", cache.extra = tools::md5sum("_programa.yml")}
 metadata <- c()
-metadata$repository_url <- yaml::read_yaml("_site.yml")$repository_url
+metadata$repository_url <- yaml::read_yaml("_programa.yml")$repository_url
 ```
 
 ## **Jekyll**
@@ -419,7 +419,7 @@ has.repositorios.cooperacao <-
 
 ## **Check dados PPG**
 
-```{r ppg-data, eval = has.sucupira.files, cache = TRUE, cache.path = "cache/ppg-data/"}
+```{r ppg-data, eval = has.sucupira.files, cache = TRUE, cache.path = "cache/ppg-data/", cache.extra = tools::md5sum("_programa.yml")}
 # projetos - membros
 sheet <- "Docentes"
 source("Scripts/read-xlsx-sucupira.R", local = knitr::knit_global())
@@ -445,7 +445,7 @@ nome.PPG.no.stopwords <- paste(nome.PPG.split[is.na(match.stopwords)], collapse 
 source("Scripts/get-initials.R", local = knitr::knit_global())
 sigla.PPG <- initials(nome.PPG.no.stopwords)
 
-site.PPG <- yaml::read_yaml(file = "./_site.yml")$navbar$right[[1]]$menu[[2]]$href
+site.PPG <- yaml::read_yaml("_programa.yml")$site_ppg
 
 # qualquer planilha para obter os dados da IES
 sheet <- "Docentes"
@@ -789,6 +789,12 @@ tabela_ods <- produtos |>
 # directories
 has.sage.files <- as.logical(has.sage.files)
 has.sucupira.files <- as.logical(has.sucupira.files)
+if (!has.sucupira.files) {
+  # Os nomes normalmente vêm da aba Docentes da Sucupira.
+  previa <- yaml::read_yaml("_programa.yml")$previa
+  nome.IES <- previa$observatorio
+  nome.PPG <- previa$programa
+}
 has.ppg.files <- as.logical(has.ppg.files)
 has.lattes.files <- as.logical(has.lattes.files)
 
@@ -883,9 +889,9 @@ silent = TRUE)
 
 ## **Sites**
 
-```{r site, eval = !file.exists("site.png")}
-yml <- yaml::read_yaml("_site.yml")
-URL.site <- yml$navbar$right[[1]]$menu[[2]]$href
+```{r site, eval = has.sucupira.files && !file.exists("site.png")}
+yml <- yaml::read_yaml("_programa.yml")
+URL.site <- yml$site_ppg
 
 screen_width <- 1920
 screen_height <- 1080
@@ -919,8 +925,8 @@ if(!sjmisc::is_empty(URL.site)){
 }
 ```
 
-```{r observatorio, eval = !file.exists("observatorio.png")}
-yml <- yaml::read_yaml("_site.yml")
+```{r observatorio, eval = has.sucupira.files && !file.exists("observatorio.png")}
+yml <- yaml::read_yaml("_programa.yml")
 URL.obs <- yml$href
 
 screen_width <- 1920
@@ -981,12 +987,14 @@ for (periodo in periodos) {
   # Clean metadata
   knitr::knit_meta(class = NULL, clean = TRUE)
   # Knit Rmd file
+  arquivo_relatorio <- paste0("autoavaliacao-", periodo)
   rmarkdown::render(
     input = "autoavaliacao.Rmd",
     output_format = "all",
-    output_file = paste0("autoavaliacao-", periodo),
+    output_file = arquivo_relatorio,
     params = list(
       quadrienal.vigente = paste0(as.numeric(strsplit(periodo, "-")[[1]][1]):as.numeric(strsplit(periodo, "-")[[1]][2]), collapse = ";"),
+      pagina_html = paste0(arquivo_relatorio, ".html"),
       render_document = TRUE
     )
   )
@@ -994,6 +1002,10 @@ for (periodo in periodos) {
 ```
 
 ## **Session info**
+
+```{r previa, include = FALSE, eval = knitr::is_html_output()}
+source("Scripts/previa.R", local = TRUE)
+```
 
 ```{r session-info}
 sessioninfo::session_info() %>%

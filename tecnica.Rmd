@@ -47,7 +47,6 @@ $(document).ready(function() {
 <!--script for sharing-->
 <p align="right">
 ```{r share}
-home <- metadata$repository_url
 source("Scripts/social-media-sharing.R", local = knitr::knit_global())
 ```
 </p>
@@ -966,7 +965,7 @@ source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 
 <br>
 
-## **Manutenção de obra artística** {#manutencao-obrat}
+## **Manutenção de obra artística** {#manutencao-obra}
 
 <!--script for generating HORIZONTAL LINE-->
 <hr style="height:2px;border-width:0;color:black;background-color:black">

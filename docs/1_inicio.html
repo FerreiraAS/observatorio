@@ -35,6 +35,17 @@
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:site_name" content="Observatório da IES" />
+<meta property="og:title" content="Preparação dos dados | Observatório da IES" />
+<meta property="og:description" content="Consulte as etapas de preparação dos dados e dos relatórios do Programa de Pós-Graduação em NOME DO PROGRAMA." />
+<meta property="og:url" content="https://example.org/observatorio/1_inicio.html" />
+<meta name="twitter:title" content="Preparação dos dados | Observatório da IES" />
+<meta name="twitter:description" content="Consulte as etapas de preparação dos dados e dos relatórios do Programa de Pós-Graduação em NOME DO PROGRAMA." />
+<meta property="og:image" content="https://example.org/observatorio/observatorio.png" />
+<meta name="twitter:image" content="https://example.org/observatorio/observatorio.png" />
+<meta name="twitter:card" content="summary_large_image" />
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 <link rel="shortcut icon" href="favicon_io/android-chrome-192x192.png" sizes="192x192" type="image/png">
@@ -50,7 +61,7 @@
 <meta name="DC.Identifier.DOI" content="doi:10.5281/zenodo.8322622"/>
 <meta name="DOIs" content="doi:10.5281/zenodo.8322622"/>
 <meta name="bepress_citation_doi" content="doi:10.5281/zenodo.8322622"/>
-<meta name="rft_id" content="doi:10.5281/zenodo.8322622"/></head>
+<meta name="rft_id" content="doi:10.5281/zenodo.8322622"/>
 
 <style type="text/css">
   code{white-space: pre-wrap;}
@@ -444,7 +455,7 @@ div.tocify {
       <a href="pessoas.html#encerrados">Encerrados</a>
     </li>
     <li>
-      <a href="pessoas.html#bacharelado">Bacharelado</a>
+      <a href="pessoas.html#graduacao">Bacharelado</a>
     </li>
     <li>
       <a href="pessoas.html#grupos-pesquisa">Grupos de pesquisa</a>
@@ -621,7 +632,7 @@ div.tocify {
       <a href="impactos.html#impacto-cientifico">Impacto científico</a>
     </li>
     <li>
-      <a href="impactos.html#impacto-tecnologico">Impacto tecnológico/econômico</a>
+      <a href="impactos.html#impacto-tecnologico-economico">Impacto tecnológico/econômico</a>
     </li>
     <li>
       <a href="impactos.html#impacto-sociocultural">Impacto sociocultural</a>
@@ -787,35 +798,35 @@ div.tocify {
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="mailto:arthur_sf@icloud.com">
+      <a href="mailto:secretaria@example.org">
         <span class="fa fa-envelope"></span>
          
         E-mail
       </a>
     </li>
     <li>
-      <a href="https://orcid.org/0000-0001-7014-2002">
+      <a href="https://example.org/programa">
         <span class="fa fa-globe"></span>
          
         Site
       </a>
     </li>
     <li>
-      <a href="https://www.instagram.com/arthur.sa.ferreira">
+      <a href="https://www.instagram.com/SEU_PERFIL/">
         <span class="fa fa-instagram"></span>
          
         Instagram
       </a>
     </li>
     <li>
-      <a href="https://pt-br.facebook.com/arthur.sa.ferreira">
+      <a href="https://www.facebook.com/SEU_PERFIL/">
         <span class="fa fa-facebook"></span>
          
         Facebook
       </a>
     </li>
     <li>
-      <a href="https://sucupira-beta.capes.gov.br/sucupira4/observatorio/detalhamento/programas/">
+      <a href="https://sucupira-v2.capes.gov.br/observatorio/detalhamento/programas/ID_DO_PROGRAMA">
         <span class="fa fa-binoculars"></span>
          
         Observatório CAPES
@@ -824,7 +835,7 @@ div.tocify {
   </ul>
 </li>
 <li>
-  <a href="https://github.com/FerreiraAS/observatorio">
+  <a href="https://github.com/ORGANIZACAO/REPOSITORIO">
     <span class="fa fa-github"></span>
      
     
@@ -973,7 +984,7 @@ class="section level2">
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/Sao_Paulo
- date     2026-12-16
+ date     2026-12-18
  pandoc   3.10 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)
  quarto   1.10.19 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto
 
@@ -982,6 +993,7 @@ class="section level2">
  abind              1.4-8    2024-09-12 [1] CRAN (R 4.6.0)
  alluvial         * 0.1-2    2016-09-09 [1] CRAN (R 4.6.0)
  anytime          * 0.3.13   2026-04-14 [1] CRAN (R 4.6.0)
+ arrow              26.0.1.1 2026-11-21 [1] CRAN (R 4.6.1)
  askpass            1.2.1    2024-10-04 [1] CRAN (R 4.6.0)
  assertthat         0.2.1    2019-03-21 [1] CRAN (R 4.6.0)
  audio              0.1-13   2026-12-09 [1] CRAN (R 4.6.2)
@@ -989,6 +1001,9 @@ class="section level2">
  base64enc          0.1-6    2026-02-02 [1] CRAN (R 4.6.1)
  BBmisc           * 1.13.2   2026-11-05 [1] CRAN (R 4.6.1)
  beepr            * 2.0.1    2026-11-06 [1] CRAN (R 4.6.1)
+ bit                4.6.0    2025-03-06 [1] CRAN (R 4.6.0)
+ bit64              4.8.6    2026-09-01 [1] CRAN (R 4.6.1)
+ blob               1.3.0    2026-01-14 [1] CRAN (R 4.6.0)
  broom              1.0.13   2026-05-14 [1] CRAN (R 4.6.0)
  bslib              0.12.0   2026-08-04 [1] CRAN (R 4.6.1)
  bsplus           * 0.1.5    2025-04-06 [1] CRAN (R 4.6.0)
@@ -1012,6 +1027,7 @@ class="section level2">
  data.table         1.18.6.1 2026-08-24 [1] CRAN (R 4.6.1)
  data.tree        * 1.2.0    2025-08-25 [1] CRAN (R 4.6.0)
  DBI                1.4.0    2026-11-30 [1] CRAN (R 4.6.1)
+ dbplyr             2.6.1    2026-12-15 [1] CRAN (R 4.6.2)
  deldir             2.0-4    2024-02-28 [1] CRAN (R 4.6.0)
  desc               1.4.3    2023-12-10 [1] CRAN (R 4.6.0)
  details          * 0.4.0    2025-02-09 [1] CRAN (R 4.6.0)
@@ -1019,6 +1035,8 @@ class="section level2">
  digest             0.6.39   2025-11-19 [1] CRAN (R 4.6.0)
  dplyr            * 1.2.1    2026-04-03 [1] CRAN (R 4.6.0)
  DT               * 0.34.0   2025-09-02 [1] CRAN (R 4.6.0)
+ duckdb             2.0.1    2026-11-23 [1] CRAN (R 4.6.1)
+ duckspatial        1.4.0    2026-11-16 [1] CRAN (R 4.6.1)
  e1071              1.7-17   2025-12-18 [1] CRAN (R 4.6.0)
  ellipsis           0.3.3    2026-04-04 [1] CRAN (R 4.6.0)
  evaluate         * 1.0.5    2025-08-27 [1] CRAN (R 4.6.0)
@@ -1060,8 +1078,9 @@ class="section level2">
  httpcode           0.3.0    2020-04-10 [1] CRAN (R 4.6.0)
  httpuv           * 1.6.17   2026-03-18 [1] CRAN (R 4.6.0)
  httr             * 1.4.9    2026-09-01 [1] CRAN (R 4.6.1)
+ httr2              1.3.0    2026-07-13 [1] CRAN (R 4.6.1)
  igraph           * 2.3.4    2026-09-30 [1] CRAN (R 4.6.1)
- insight            1.7.0    2026-10-30 [1] CRAN (R 4.6.1)
+ insight            1.8.0    2026-12-16 [1] CRAN (R 4.6.2)
  janitor          * 2.2.1    2024-12-22 [1] CRAN (R 4.6.0)
  jquerylib          0.1.4    2021-04-26 [1] CRAN (R 4.6.0)
  jsonlite           2.0.0    2025-03-27 [1] CRAN (R 4.6.0)
@@ -1081,7 +1100,7 @@ class="section level2">
  mgcv               1.9-5    2026-11-02 [1] CRAN (R 4.6.1)
  mime               0.13     2025-03-17 [1] CRAN (R 4.6.0)
  miniUI             0.1.2    2025-04-17 [1] CRAN (R 4.6.0)
- nanoarrow          0.9.0    2026-08-04 [1] CRAN (R 4.6.1)
+ nanoarrow          0.10.0   2026-12-16 [1] CRAN (R 4.6.2)
  networkD3        * 0.4.1    2025-04-14 [1] CRAN (R 4.6.0)
  nlme             * 3.1-173  2026-12-08 [1] CRAN (R 4.6.2)
  NLP                0.3-3    2026-07-13 [1] CRAN (R 4.6.1)
@@ -1155,7 +1174,7 @@ class="section level2">
  systemfonts        1.3.6    2026-12-10 [1] CRAN (R 4.6.2)
  tau              * 0.0-29   2026-07-13 [1] CRAN (R 4.6.1)
  tensor             1.5.1    2025-06-17 [1] CRAN (R 4.6.0)
- terra            * 1.9-60   2026-11-20 [1] CRAN (R 4.6.1)
+ terra            * 1.9-67   2026-12-17 [1] CRAN (R 4.6.2)
  text2sdg         * 1.1.2    2025-09-08 [1] CRAN (R 4.6.0)
  textshaping        1.1.0    2026-11-20 [1] CRAN (R 4.6.1)
  tibble           * 3.3.1    2026-01-11 [1] CRAN (R 4.6.0)
@@ -1169,8 +1188,9 @@ class="section level2">
  tm               * 0.7-20   2026-09-30 [1] CRAN (R 4.6.2)
  tweenr             2.0.3    2024-02-26 [1] CRAN (R 4.6.0)
  tzdb               0.5.0    2025-03-15 [1] CRAN (R 4.6.0)
- units            * 1.1-0    2026-12-14 [1] CRAN (R 4.6.2)
+ units            * 1.1-1    2026-12-16 [1] CRAN (R 4.6.2)
  usethis          * 3.2.2    2026-09-10 [1] CRAN (R 4.6.1)
+ uuid               1.2-2    2026-01-23 [1] CRAN (R 4.6.0)
  vctrs              0.7.4    2026-12-10 [1] CRAN (R 4.6.2)
  vioplot          * 0.5.1    2025-02-23 [1] CRAN (R 4.6.0)
  viridis            0.6.5    2024-01-29 [1] CRAN (R 4.6.0)
@@ -1181,7 +1201,7 @@ class="section level2">
  whisker            0.4.1    2022-12-05 [1] CRAN (R 4.6.0)
  withr              3.0.3    2026-06-19 [1] CRAN (R 4.6.0)
  wk                 0.9.5    2025-12-18 [1] CRAN (R 4.6.0)
- xfun               0.63     2026-11-30 [1] CRAN (R 4.6.1)
+ xfun               0.64     2026-12-17 [1] CRAN (R 4.6.2)
  xml2             * 1.6.0    2026-06-22 [1] CRAN (R 4.6.1)
  xtable             1.8-8    2026-02-22 [1] CRAN (R 4.6.0)
  yaml             * 2.3.12   2025-12-10 [1] CRAN (R 4.6.0)
@@ -1203,7 +1223,7 @@ class="section level2">
 <br>
 
 <div style="text-align: center; vertical-align: baseline">
-  <p>Copyright &copy; 2021-<script type="text/javascript">document.write( new Date().getFullYear() );</script> Arthur de Sá Ferreira, DSc. Todos os direitos reservados. Última atualização em <span id="datetime"></span><script>var dt = new Date().toLocaleDateString(); document.getElementById("datetime").innerHTML=dt.toLocaleString();</script>.<p/></div>
+  <p>Copyright &copy; 2021-<script type="text/javascript">document.write( new Date().getFullYear() );</script> Arthur de Sá Ferreira, DSc. Todos os direitos reservados. Última atualização em <time datetime="2026-12-18">18/12/2026</time>.</p></div>
 
 <div style="text-align: center; vertical-align: baseline;">
   <p><b>Observatório</b> por <a id="cy-effective-orcid-url" class="underline" href="https://orcid.org/0000-0001-7014-2002" target="orcid.widget" rel="me noopener noreferrer" style="vertical-align: baseline;"> <img src="https://orcid.org/sites/default/files/images/orcid_16x16.png" style="width: 1em; margin-inline-start: 0.5em" alt="ORCID iD icon"/> Arthur de Sá Ferreira</a> está licenciado sob <a rel="license" data-spdx="Apache-2.0" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a></p>

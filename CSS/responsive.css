@@ -13,3 +13,70 @@
     white-space: normal;
     min-width: min(22rem, 85vw);
 }
+
+/* Abaixo de 768 px o Bootstrap recolhe a barra e empilha o sumário. */
+@media screen and (max-width: 767px) {
+  div.container-fluid.main-container {
+    width: 100%;
+    max-width: 100% !important;
+    overflow-wrap: anywhere;
+  }
+
+  .main-container .toc-content {
+    padding-inline: 15px;
+  }
+
+  .main-container h1,
+  .main-container h1.title { font-size: clamp(25px, 7vw, 32px); }
+  .main-container h2 { font-size: clamp(22px, 6vw, 28px); }
+  .main-container h3 { font-size: clamp(19px, 5vw, 24px); }
+
+  /* Uma única área de rolagem, inclusive quando o menu ODS está aberto. */
+  .navbar-fixed-top #navbar {
+    max-height: calc(100vh - 65px);
+    max-height: calc(100dvh - 65px);
+    overflow-y: auto;
+  }
+
+  #navbar .navbar-nav .open .dropdown-menu {
+    max-width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+
+  #navbar .navbar-nav .open .dropdown-menu > li > a {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-block: 10px;
+  }
+
+  .main-container img:not(.leaflet-tile) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .main-container iframe,
+  .main-container .html-widget { max-width: 100%; }
+  .main-container .plotly.html-widget { min-height: 450px; }
+
+  /* Respeitar a rolagem própria das tabelas gt e o modo Responsive do DT. */
+  .main-container .datatables,
+  .main-container table.table:not(.dataTable):not(.gt_table) {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-wrap: normal;
+  }
+
+  .main-container table.table:not(.dataTable):not(.gt_table) {
+    display: block;
+  }
+
+  .main-container .dataTables_filter input {
+    max-width: 50vw;
+  }
+
+  .main-container .dataTables_wrapper .pagination {
+    white-space: normal;
+  }
+}

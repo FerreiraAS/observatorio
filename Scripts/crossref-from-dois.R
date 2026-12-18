@@ -20,7 +20,7 @@ for (input in 1:dim(dois)[1]) {
     expr = {
       # replace is_oa from Crossref
       my_doi_oa <-
-        roadoi::oadoi_fetch(dois = as.character(dois$DOI[input]), email = "cienciasdareabilitacao@souunisuam.com.br")
+        roadoi::oadoi_fetch(dois = as.character(dois$DOI[input]), email = Sys.getenv("OPEN_ACCESS_EMAIL"))
       doi_with_metrics$is_oa[input] <- ifelse(length(my_doi_oa) != 0, toupper(as.character(my_doi_oa$is_oa)), "FALSE")
     },
     error = function(e) {
@@ -40,7 +40,7 @@ for (input in 1:dim(dois)[1]) {
     expr = {
       # add citation counts from Crossref
       my_doi_citations <-
-        rcrossref::cr_citation_count(doi = as.character(dois$DOI[input]), key = "cienciasdareabilitacao@souunisuam.com.br")
+        rcrossref::cr_citation_count(doi = as.character(dois$DOI[input]), key = Sys.getenv("CROSSREF_API_KEY", unset = NA_character_))
       doi_with_metrics$citations[input] <- my_doi_citations$count
     },
     error = function(e) {

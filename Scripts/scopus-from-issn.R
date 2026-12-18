@@ -24,7 +24,7 @@ for (input in 1:dim(df_scopus)[1]) {
   tryCatch(
     expr = {
       # open Altmetric url
-      url <- paste0("https://api.elsevier.com/content/serial/title/", "issn", "/", df_scopus$issn[input], "?apiKey=703d4b9912c5399d774a88cb7adc10fd",
+      url <- paste0("https://api.elsevier.com/content/serial/title/", "issn", "/", df_scopus$issn[input], if (nzchar(Sys.getenv("SCOPUS_API_KEY"))) paste0("?apiKey=", Sys.getenv("SCOPUS_API_KEY")) else "",
                     collapse = "")
       raw_data <- read.csv(url,
                            sep = ",",

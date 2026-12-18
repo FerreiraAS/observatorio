@@ -64,12 +64,11 @@ $('#TOC').parent().prepend('<div id=\"nav_logo\"><img src="PPG/Images/logo-progr
 <!--script for sharing-->
 <p align="right">
 ```{r share, eval = all(knitr::is_html_output())}
-home <- metadata$repository_url
 source("Scripts/social-media-sharing.R", local = knitr::knit_global())
 ```
 </p>
 
-```{r cover-one, echo = FALSE, include = FALSE, eval = all(knitr::is_html_output())}
+```{r cover-one, echo = FALSE, include = FALSE, eval = knitr::is_latex_output()}
 source("Scripts/years-sucupira.R", local = knitr::knit_global())
 source("Scripts/cover-3.R", local = knitr::knit_global())
 ```

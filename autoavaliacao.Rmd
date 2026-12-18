@@ -30,6 +30,7 @@ tables: true
 params:
   quadrienal.vigente: 2025;2026;2027;2028
   render_document: FALSE
+  pagina_html: autoavaliacao.html
 ---
 
 ```{r, include = FALSE, echo = FALSE}
@@ -71,7 +72,6 @@ $('#TOC').parent().prepend('<div id=\"nav_logo\"><img src="PPG/Images/logo-progr
 <!--script for sharing-->
 <p align="right">
 ```{r share, eval = all(knitr::is_html_output())}
-home <- metadata$repository_url
 source("Scripts/social-media-sharing.R", local = knitr::knit_global())
 ```
 </p>
@@ -198,10 +198,12 @@ marcar_docente_sem_vinculo <- function(tabela, anos.colunas = quadrienal.vigente
 }
 ```
 
-```{r cover-one, echo = FALSE, include = FALSE, eval = all(render_document, knitr::is_html_output())}
+```{r cover-one, echo = FALSE, include = FALSE, eval = knitr::is_latex_output()}
 source("Scripts/cover-1.R", local = knitr::knit_global())
-pdf.file.name <-
-  paste0("autoavaliacao-", min(quadrienal.vigente), "-", max(quadrienal.vigente), ".pdf")
+```
+
+```{r cover-two, include = FALSE, eval = knitr::is_latex_output()}
+pdf.file.name <- sub("[.]html$", ".pdf", params$pagina_html)
 source("Scripts/cover-2.R", local = knitr::knit_global())
 ```
 
@@ -12283,7 +12285,7 @@ if (knitr::is_html_output() && !sjmisc::is_empty(síntese.ano)) {
     gtsummary::modify_source_note("<a href='https://www.scimagojr.com/'>SJR</a>") %>%
     gtsummary::modify_source_note("<a href='https://www.scopus.com/sources'>CiteScore</a>") %>%
     gtsummary::modify_source_note("<a href='https://plu.mx'>PlumX</a>") %>%
-    gtsummary::modify_source_note("<a href='https://sucupira.capes.gov.brpublic/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.jsf'>Qualis</a>") %>%
+    gtsummary::modify_source_note("<a href='https://sucupira-legado.capes.gov.br/sucupira/public/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.xhtml'>Qualis</a>") %>%
     gtsummary::modify_source_note("<a href='https://www.crossref.org'>CrossRef</a>") %>%
     gtsummary::modify_source_note("<a href='https://doaj.org'>DOAJ</a>")
   
@@ -12318,7 +12320,7 @@ if (knitr::is_latex_output() && !sjmisc::is_empty(síntese.ano)) {
         "\\\\textbf{\\\\href{https://www.scimagojr.com/}{SJR}}",
         "\\\\textbf{\\\\href{https://www.scopus.com/sources}{CiteScore}}",
         "\\\\textbf{\\\\href{https://plu.mx}{PlumX}}",
-        "\\\\textbf{\\\\href{https://sucupira.capes.gov.brpublic/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.jsf}{Qualis}}",
+        "\\\\textbf{\\\\href{https://sucupira-legado.capes.gov.br/sucupira/public/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.xhtml}{Qualis}}",
         "\\\\textbf{\\\\href{https://www.crossref.org}{CrossRef}}",
         "\\\\textbf{\\\\href{https://doaj.org}{DOAJ}}",
         "As métricas são referentes apenas às produções com \\\\textit{digital object identifier} (DOI)",
@@ -14674,8 +14676,8 @@ if(knitr::is_html_output()) {
 }
 
 # get URL
-yml <- yaml::read_yaml("_site.yml")
-URL.site <- yml$navbar$right[[1]]$menu[[2]]$href
+yml <- yaml::read_yaml("_programa.yml")
+URL.site <- yml$site_ppg
 
 if(knitr::is_html_output()) {
   img <- magick::image_read('site.png')
@@ -14703,7 +14705,7 @@ if(knitr::is_html_output()) {
 }
 
 # get URL
-yml <- yaml::read_yaml("_site.yml")
+yml <- yaml::read_yaml("_programa.yml")
 URL.obs <- yml$href
 
 if(knitr::is_html_output()) {

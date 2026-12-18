@@ -13,12 +13,12 @@ cat('[**CiteScore**](https://www.scopus.com/sources)')
 cat(', ')
 cat('[**PlumX**](https://plu.mx)')
 cat(', ')
-cat('[**Qualis**](https://sucupira.capes.gov.brpublic/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.jsf)')
+cat('[**Qualis**](https://sucupira-legado.capes.gov.br/sucupira/public/consultas/coleta/veiculoPublicacaoQualis/listaConsultaGeralPeriodicos.xhtml)')
 cat(', ')
 cat('[**CrossRef**](https://www.crossref.org)')
 cat(', ')
 cat('[**DOAJ**](https://doaj.org)')
 cat('\n\n')
-if (knitr::is_html_output()) {
+if (knitr::is_html_output() && !identical(knitr::current_input(), "index.Rmd")) {
   cat('<br><a style="float:right" href="#top"><b>Início &nbsp;</b>', fontawesome::fa('circle-arrow-up'), '</a><br>')
 }

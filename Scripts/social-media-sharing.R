@@ -1,3 +1,6 @@
+url_publica <- source("Scripts/previa.R", local = TRUE)$value
+url_compartilhamento <- utils::URLencode(url_publica, reserved = TRUE, repeated = TRUE)
+
 # X-Twitter
 # https://developer.x.com/en/docs/twitter-for-websites/tweet-button/overview
 cat("[", sep = "")
@@ -10,7 +13,7 @@ cat(
     width = "2em"
   )
 )
-cat("](https://twitter.com/intent/tweet?url=", home, ") ", sep = "")
+cat("](https://twitter.com/intent/tweet?url=", url_compartilhamento, ") ", sep = "")
 
 # facebook
 # https://www.facebook.com
@@ -24,7 +27,7 @@ cat(
     width = "2em"
   )
 )
-cat('](https://www.facebook.com/sharer.php?u=', home, ') ', sep = "")
+cat('](https://www.facebook.com/sharer.php?u=', url_compartilhamento, ') ', sep = "")
 
 # LinkedIn
 # https://www.linkedin.com
@@ -39,6 +42,6 @@ cat(
   )
 )
 cat('](https://www.linkedin.com/shareArticle?mini=true&amp;url=',
-    home,
+    url_compartilhamento,
     ') ',
     sep = "")

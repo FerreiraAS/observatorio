@@ -1,0 +1,35 @@
+---
+# Substitua os endereços de exemplo antes da publicação.
+href: https://example.org/observatorio/
+repository_url: &repositorio https://github.com/ORGANIZACAO/REPOSITORIO
+site_ppg: &site_ppg https://example.org/programa
+previa:
+  observatorio: "Observatório da IES"
+  programa: "Programa de Pós-Graduação em NOME DO PROGRAMA"
+  imagem: "observatorio.png"
+
+# Mantenha *site_ppg e *repositorio para reutilizar os campos acima.
+# Edite ou remova as redes sociais que não forem usadas.
+navbar:
+  right:
+    - text: ""
+      icon: "fa-share-nodes"
+      menu:
+        - text: "E-mail"
+          icon: "fa-envelope"
+          href: ["mailto:secretaria@example.org"]
+        - text: "Site"
+          icon: "fa-globe"
+          href: [*site_ppg]
+        - text: "Instagram"
+          icon: "fa-instagram"
+          href: ["https://www.instagram.com/SEU_PERFIL/"]
+        - text: "Facebook"
+          icon: "fa-facebook"
+          href: ["https://www.facebook.com/SEU_PERFIL/"]
+        - text: "Observatório CAPES"
+          icon: "fa-binoculars"
+          href: ["https://sucupira-v2.capes.gov.br/observatorio/detalhamento/programas/ID_DO_PROGRAMA"]
+    - text: ""
+      icon: "fa-github"
+      href: [*repositorio]

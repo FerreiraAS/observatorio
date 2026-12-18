@@ -1,5 +1,6 @@
 ---
 title: OBSERVATÓRIO
+site: 'function(input) base::source(file.path(input, "Scripts/site.R"), local = TRUE)$value'
 output:
   html_document:
     toc: false
@@ -12,6 +13,10 @@ output:
 ---
 
 <!--set up-->
+```{r previa, include = FALSE, eval = knitr::is_html_output()}
+source("Scripts/previa.R", local = TRUE)
+```
+
 ```{r setup, include = FALSE, echo = FALSE, warning = FALSE, message = FALSE, fig.align = 'center', out.width = "100%", results = "hide"}
 knitr::opts_chunk$set(
   echo = FALSE,
@@ -78,60 +83,60 @@ if (has.dados.cadastrais && has.sucupira.files) {
 </center>
 
 ```{r meta-observatorio, eval = !any(has.logo.ppg, has.sucupira.files, has.financiadores, has.metricas.doi.ppg, has.metricas.doi.sucupira, has.discentes)}
-# se não ná nada para exibir, mostre os observatórios existentes
+# Sem indicadores ou logo, mostrar os observatórios existentes.
 cat('<br>')
 cat('<br>')
 
-shiny::HTML("<h1>UNISUAM | PPGCR</h1>")
-shiny::HTML('<iframe src="https://ppgcr-unisuam.github.io/observatoriocr/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
-
-cat('<br>')
-cat('<br>')
-
-shiny::HTML("<h1>UFC | PPGFisio</h1>")
-shiny::HTML('<iframe id="scaled-frame" src="https://ppgfisioufc.github.io/PPGFisio_UFC/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML("<h1>UNISUAM | PPGCR</h1>")
+htmltools::HTML('<iframe src="https://ppgcr-unisuam.github.io/observatoriocr/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
 
 cat('<br>')
 cat('<br>')
 
-shiny::HTML("<h1>UFTM-UFU | PPGFisio</h1>")
-shiny::HTML('<iframe id="scaled-frame" src="https://ppgfisiouftmufu.github.io/ObservatorioUFTM_UFU/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML("<h1>UFC | PPGFisio</h1>")
+htmltools::HTML('<iframe src="https://ppgfisioufc.github.io/PPGFisio_UFC/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
 
 cat('<br>')
 cat('<br>')
 
-shiny::HTML("<h1>UFRN | PPGCR</h1>")
-shiny::HTML('<iframe id="scaled-frame" src="https://ppgfisioterapia.github.io/observatorioUFRN/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML("<h1>UFTM-UFU | PPGFisio</h1>")
+htmltools::HTML('<iframe src="https://ppgfisiouftmufu.github.io/ObservatorioUFTM_UFU/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
 
 cat('<br>')
 cat('<br>')
 
-shiny::HTML("<h1>USP | PPGReab</h1>")
-shiny::HTML('<iframe id="scaled-frame" src="https://ppgreab.github.io/Observatorio-PPGPosReab-USP/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML("<h1>UFRN | PPGCR</h1>")
+htmltools::HTML('<iframe src="https://ppgfisioterapia.github.io/observatorioUFRN/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
 
 cat('<br>')
 cat('<br>')
 
-shiny::HTML("<h1>UNISUAM | PPGDL</h1>")
-shiny::HTML('<iframe id="scaled-frame" src="https://ppgdl-unisuam.github.io/observatoriodl/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML("<h1>USP | PPGReab</h1>")
+htmltools::HTML('<iframe src="https://ppgreab.github.io/Observatorio-PPGPosReab-USP/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
 
 cat('<br>')
 cat('<br>')
 
-shiny::HTML("<h1>IFRJ | PPGCTIS</h1>")
-shiny::HTML('<iframe id="scaled-frame" src="https://ppgctis.github.io/ObservatorioCTIS/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML("<h1>UNISUAM | PPGDL</h1>")
+htmltools::HTML('<iframe src="https://ppgdl-unisuam.github.io/observatoriodl/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
 
 cat('<br>')
 cat('<br>')
 
-shiny::HTML("<h1>UPE | PPGRDF</h1>")
-shiny::HTML('<iframe id="scaled-frame" src="https://ppgrdf-upe.github.io/Observatorio_PPGRDF/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML("<h1>IFRJ | PPGCTIS</h1>")
+htmltools::HTML('<iframe src="https://ppgctis.github.io/ObservatorioCTIS/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
 
 cat('<br>')
 cat('<br>')
 
-shiny::HTML("<h1>UPE | PPGCN</h1>")
-shiny::HTML('<iframe id="scaled-frame" src="https://ppgcn-uff.github.io/observatorio/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML("<h1>UPE | PPGRDF</h1>")
+htmltools::HTML('<iframe src="https://ppgrdf-upe.github.io/Observatorio_PPGRDF/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+
+cat('<br>')
+cat('<br>')
+
+htmltools::HTML("<h1>UFF | PPGCN</h1>")
+htmltools::HTML('<iframe src="https://ppgcn-uff.github.io/observatorio/" style="width:100%; height:600px; border:2px solid white;"></iframe>')
 
 cat('<br>')
 cat('<br>')
@@ -2050,6 +2055,15 @@ titulos_ods <- grep("^## [*][*]ODS [0-9]+ ", readLines("ods.Rmd", warn = FALSE),
 titulos_ods <- sub("^## [*][*](.*)[*][*] .*", "\\1", titulos_ods)
 donut_ods(dados_ods, titulos_ods, no_index = TRUE)
 source("Scripts/fonte-ods.R", local = knitr::knit_global())
+```
+
+```{r sintese-ods-alluvial, eval = has.sucupira.files && "id_producao" %in% names(dados_ods), dev.args = list(bg = "transparent"), fig.width = 10, fig.height = 8, out.width = "100%", results = "asis"}
+source("Scripts/alluvial-ods.R", local = knitr::knit_global())
+fluxo_ods <- alluvial_ods(dados_ods, produtos, cores_ods)
+if (!is.null(fluxo_ods)) {
+  print(fluxo_ods)
+  source("Scripts/fonte-ods.R", local = knitr::knit_global())
+}
 ```
 
 ```{r sintese-ods-carousel-1, eval = has.sucupira.files && !is.null(grafico_ods)}
