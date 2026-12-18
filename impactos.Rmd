@@ -1725,7 +1725,7 @@ indicadores_issn <- metricas_all_ID |>
   dplyr::arrange(dplyr::desc(`Ano da Produção`), `ID da Produção`) |>
   dplyr::distinct(ISSN, .keep_all = TRUE) |>
   dplyr::left_join(
-    dplyr::select(produtos.sucupira, `ID da Produção`, Título),
+    dplyr::distinct(produtos.sucupira, `ID da Produção`, Título),
     by = "ID da Produção", relationship = "many-to-one"
   ) |>
   dplyr::transmute(
