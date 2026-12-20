@@ -24,7 +24,6 @@ packs.cran <-
     "curl",
     "data.tree",
     "details",
-    "devtools",
     "evaluate",
     "extrafont",
     # plyr first, then dplyr
@@ -70,8 +69,6 @@ packs.cran <-
     "readtext",
     "readr",
     "readxl",
-    "remote",
-    "remotes",
     "rmarkdown",
     "Rmisc",
     "roadoi",
@@ -81,7 +78,6 @@ packs.cran <-
     "sjmisc",
     "spatstat.linnet",
     "stringr",
-    "svDialogs",
     "tau",
     "terra",
     "text2sdg",
@@ -91,7 +87,6 @@ packs.cran <-
     "tm",
     "tools",
     "units",
-    "usethis",
     "vioplot",
     "webshot",
     "webshot2",
@@ -102,12 +97,8 @@ packs.cran <-
 packs.git <-
   c(
     "cssparser",
-    "geobr",
-    "packup",
     "rcrossref",
-    "rscopus",
-    "sf",
-    "pacman"
+    "rscopus"
     #    "textreadr"
   )
 
