@@ -174,7 +174,7 @@ source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 
 <br>
 
-## **Cartas, mapas e similares** {#cartas-mapas}
+## **Cartas, mapas ou similares** {#cartas-mapas}
 
 <!--script for generating HORIZONTAL LINE-->
 <hr style="height:2px;border-width:0;color:black;background-color:black">
@@ -203,7 +203,7 @@ names(produtos) <-
 produtos <- produtos[produtos$`Tipo de Produção` == "TÉCNICA", ]
 
 # select products
-produtos <- produtos[produtos$`Subtipo de Produção` == "CARTAS, MAPAS E SIMILARES", ]
+produtos <- produtos[produtos$`Subtipo de Produção` == "CARTAS, MAPAS OU SIMILARES", ]
 
 # remove rows with NA in all columns
 produtos <- produtos[rowSums(is.na(produtos)) < ncol(produtos), ]
@@ -248,7 +248,7 @@ if (dim(produtos)[1] != 0) {
     source("Scripts/get-producao-metadata.R", local = knitr::knit_global())
     metadata <- get_id_metadata(
       id = id,
-      subtipo = "CARTAS, MAPAS E SIMILARES",
+      subtipo = "CARTAS, MAPAS OU SIMILARES",
       produtos.detalhes = produtos.detalhes
     )
     produtos.list[[i]] <- data.frame(
@@ -278,7 +278,7 @@ table <- produtos.df %>% dplyr::arrange(
 
 cat('\n\n<!-- -->\n\n')
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
-create_dt(table, title = "Produções - Cartas, Mapas e Similares (¹Discente, ²Egresso, ³Docente)")
+create_dt(table, title = "Produções - Cartas, Mapas ou Similares (¹Discente, ²Egresso, ³Docente)")
 cat("**Autoria**: ¹Discente, ²Egresso, ³Docente")
 
 source("Scripts/fonte-metricas.R", local = knitr::knit_global())
@@ -924,6 +924,8 @@ if (dim(produtos)[1] != 0) {
       ),
       "Detalhamento" = metadata$detalhamento[1],
       "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
+      "CiteScore" = unique(produtos.detalhes$CiteScore[produtos.detalhes$"ID da Produção" == id]),
+      "SJR" = unique(produtos.detalhes$SJR[produtos.detalhes$"ID da Produção" == id]),
       "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
       "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
     )
