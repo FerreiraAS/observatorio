@@ -1,3 +1,132 @@
+```{r metodologia-obs-setup, echo = FALSE, include = FALSE}
+# Determina período solicitado e anos efetivamente disponíveis em Sucupira/
+.obs_anos_param <- tryCatch({
+  if (exists("params") && !is.null(params$quadrienal.vigente)) {
+    sort(unique(as.integer(strsplit(as.character(params$quadrienal.vigente), ";")[[1]])))
+  } else {
+    integer(0)
+  }
+}, error = function(e) integer(0))
+
+.obs_anos_disponiveis <- tryCatch({
+  if (dir.exists("Sucupira")) {
+    subpastas <- list.dirs("Sucupira", full.names = TRUE, recursive = FALSE)
+    nomes <- basename(subpastas)
+    validas <- mapply(function(p, nm) {
+      grepl("^[0-9]{4}$", nm) && length(list.files(p, pattern = "\\.xlsx$", ignore.case = TRUE)) > 0
+    }, subpastas, nomes)
+    sort(as.integer(nomes[validas]))
+  } else {
+    integer(0)
+  }
+}, error = function(e) integer(0))
+
+.obs_anos_periodo <- tryCatch({
+  if (exists("quadrienal.vigente") && length(quadrienal.vigente) > 0) {
+    sort(unique(as.integer(quadrienal.vigente)))
+  } else if (length(.obs_anos_param) > 0 && length(.obs_anos_disponiveis) > 0) {
+    .obs_anos_disponiveis[.obs_anos_disponiveis %in% .obs_anos_param]
+  } else if (length(.obs_anos_param) > 0) {
+    .obs_anos_param
+  } else {
+    .obs_anos_disponiveis
+  }
+}, error = function(e) integer(0))
+
+.obs_m_anos <- length(.obs_anos_periodo)
+.obs_periodo_txt <- if (length(.obs_anos_param) > 0) {
+  paste0(min(.obs_anos_param), "–", max(.obs_anos_param))
+} else if (length(.obs_anos_periodo) > 0) {
+  paste0(min(.obs_anos_periodo), "–", max(.obs_anos_periodo))
+} else {
+  "não especificado"
+}
+
+.obs_anos_faltantes <- if (length(.obs_anos_param) > 0) {
+  setdiff(.obs_anos_param, .obs_anos_disponiveis)
+} else {
+  integer(0)
+}
+
+.obs_status_periodo <- if (length(.obs_anos_periodo) == 0) {
+  "nenhum ano localizado em `Sucupira/`"
+} else if (length(.obs_anos_faltantes) == 0 && length(.obs_anos_param) > 0) {
+  paste0("período completo (", paste(.obs_anos_periodo, collapse = ", "), "; $m = ", .obs_m_anos, "$)")
+} else if (length(.obs_anos_faltantes) > 0) {
+  paste0(
+    "período parcial — anos disponíveis: ", paste(.obs_anos_periodo, collapse = ", "),
+    " ($m = ", .obs_m_anos, "$); ausentes: ", paste(.obs_anos_faltantes, collapse = ", ")
+  )
+} else {
+  paste0("anos disponíveis: ", paste(.obs_anos_periodo, collapse = ", "), " ($m = ", .obs_m_anos, "$)")
+}
+
+# Inventário dinâmico de arquivos e caches locais
+.obs_contar <- function(dir_path, pattern, recursive = FALSE) {
+  if (!dir.exists(dir_path)) return(0L)
+  length(list.files(dir_path, pattern = pattern, ignore.case = TRUE, recursive = recursive))
+}
+
+.obs_n_sucupira_xlsx <- sum(vapply(.obs_anos_periodo, function(a) {
+  .obs_contar(file.path("Sucupira", as.character(a)), "\\.xlsx$")
+}, integer(1)))
+
+.obs_n_ppg_xlsx <- .obs_contar("PPG", "\\.xlsx$")
+.obs_n_lattes_xml <- .obs_contar("Lattes xml", "\\.xml$")
+.obs_n_sage_csv <- .obs_contar(file.path("Impacto", "Sage Policy Profiles"), "\\.csv$")
+.obs_n_qualis_xlsx <- .obs_contar(file.path("Metrics", "Qualis"), "\\.xlsx$")
+
+# Estatísticas dos caches (quando presentes)
+.obs_cache_resumos_n <- 0L
+.obs_cache_resumos_ok <- 0L
+.obs_cache_resumos_path <- file.path("cache", "ods-resumos.rds")
+if (file.exists(.obs_cache_resumos_path)) {
+  tryCatch({
+    .cr <- readRDS(.obs_cache_resumos_path)
+    if (is.data.frame(.cr)) {
+      .obs_cache_resumos_n <- nrow(.cr)
+      col_res <- intersect(c("Resumo", "resumo", "abstract"), names(.cr))
+      if (length(col_res) > 0) {
+        vals <- as.character(.cr[[col_res[1]]])
+        .obs_cache_resumos_ok <- sum(!is.na(vals) & nzchar(trimws(vals)))
+      }
+    }
+  }, error = function(e) NULL)
+}
+
+.obs_cache_ingles_n <- 0L
+.obs_cache_ingles_path <- file.path("cache", "ods-ingles.rds")
+if (file.exists(.obs_cache_ingles_path)) {
+  tryCatch({
+    .ci <- readRDS(.obs_cache_ingles_path)
+    if (is.data.frame(.ci)) {
+      .obs_cache_ingles_n <- nrow(.ci)
+    } else if (is.character(.ci) || is.list(.ci)) {
+      .obs_cache_ingles_n <- length(.ci)
+    }
+  }, error = function(e) NULL)
+}
+
+.obs_n_ollama_cache <- .obs_contar(file.path("cache", "ollama"), "\\.rds$")
+
+# Flags de ambiente/credenciais (sem expor valores secretos)
+.obs_has_scopus_key <- nzchar(Sys.getenv("SCOPUS_API_KEY"))
+.obs_has_oa_email <- nzchar(Sys.getenv("OPEN_ACCESS_EMAIL"))
+.obs_has_crossref_key <- nzchar(Sys.getenv("CROSSREF_API_KEY"))
+.obs_has_altmetric_key <- nzchar(Sys.getenv("ALTMETRIC_API_KEY"))
+.obs_has_gl_auth <- nzchar(Sys.getenv("GL_AUTH")) || nzchar(Sys.getenv("GOOGLE_APPLICATION_CREDENTIALS"))
+
+.obs_apis_status <- c(
+  paste0("Scopus/Elsevier: ", if (.obs_has_scopus_key) "chave configurada" else "sem chave"),
+  paste0("Unpaywall: ", if (.obs_has_oa_email) "e-mail configurado" else "sem e-mail"),
+  paste0("Crossref: ", if (.obs_has_crossref_key) "chave configurada" else "acesso público"),
+  paste0("Altmetric: ", if (.obs_has_altmetric_key) "chave configurada" else "acesso público"),
+  paste0("Google Cloud Translation: ", if (.obs_has_gl_auth) "credencial configurada" else "sem credencial")
+)
+
+.obs_doc_n <- if (exists("docentes.quadrienio")) length(unique(docentes.quadrienio)) else NA_integer_
+```
+
 ```{r metodologia-obs-header, echo = FALSE, results = 'asis'}
 if (knitr::is_latex_output()) {
   cat("\\section*{Metodologia de cálculo e apresentação dos resultados}\n")
@@ -7,18 +136,72 @@ if (knitr::is_latex_output()) {
 }
 ```
 
-Este capítulo descreve o delineamento metodológico, as fontes de dados, os procedimentos de saneamento, as rotinas automatizadas de coleta em interfaces externas (APIs), os algoritmos de classificação e os critérios de síntese e apresentação adotados pelo **Observatório** para a produção deste relatório de autoavaliação.
+Este capítulo descreve o delineamento metodológico, as fontes de dados, os procedimentos de saneamento, as rotinas automatizadas de coleta em interfaces externas (APIs), os algoritmos de classificação e os critérios de síntese e apresentação adotados pelo **Observatório** para a edição **`r .obs_periodo_txt`** (`r .obs_status_periodo`).
 
-### 1. Delineamento e fontes de dados
+### 1. Delineamento, período e inventário de dados
 
-O relatório adota uma arquitetura reproduzível orientada a arquivos locais, na qual os períodos analisados são identificados automaticamente pelo script `Scripts/years-sucupira.R` mediante varredura do diretório `Sucupira/`. São incluídas apenas subpastas nomeadas com quatro dígitos que contenham ao menos uma planilha no formato `.xlsx`, restringindo-se a janela de apresentação ao quadriênio definido nos parâmetros de compilação (`params$quadrienal.vigente`).
+O relatório adota uma arquitetura reproduzível orientada a arquivos locais, na qual os anos analisados são identificados automaticamente pelo script `Scripts/years-sucupira.R` mediante varredura do diretório `Sucupira/`. São consideradas apenas subpastas nomeadas com quatro dígitos que contenham ao menos uma planilha no formato `.xlsx`, restringindo-se a janela de apresentação ao período definido nos parâmetros de compilação (`params$quadrienal.vigente`).
 
-As informações consolidadas provêm de quatro grupos de fontes:
+A tabela abaixo resume a disponibilidade efetiva de arquivos e caches locais detectada no momento desta compilação (data de geração: `r format(Sys.Date(), "%d/%m/%Y")`).
 
-1. **Plataforma Sucupira (CAPES):** exportações anuais *Conferência de Programa* (`Sucupira/<ANO>/`), utilizadas como fonte primária para docentes, discentes, egressos, disciplinas, turmas, projetos de pesquisa, financiadores, bancas de trabalhos de conclusão (TCC) e produções bibliográficas e técnicas.
-2. **Bases complementares do Programa (`PPG/`):** planilhas estruturadas contendo dados cadastrais, áreas de concentração, linhas de pesquisa, coordenação, infraestrutura laboratorial, bibliografia, financiadores, planejamento estratégico e instrumentos de autoavaliação.
-3. **Currículos, classificação de periódicos e impacto:** arquivos XML da Plataforma Lattes (`Lattes xml/`), registros de impacto em políticas públicas da Sage Policy Profile (`Impacto/Sage Policy Profiles/`) e tabela oficial Qualis CAPES (`Metrics/Qualis/`).
-4. **Interfaces externas (APIs):** serviços públicos e autenticados do ORCID (posições convidadas, afiliações, serviços e comitês editoriais), Europe PMC, Crossref, Unpaywall, Elsevier/Scopus e Altmetric. Quando exigidas, as chaves de acesso e credenciais são lidas exclusivamente a partir de variáveis de ambiente (`Sys.getenv()`), sem armazenamento em código-fonte.
+```{r metodologia-obs-inventario, echo = FALSE, results = 'asis', warning = FALSE, message = FALSE}
+.obs_inv <- data.frame(
+  Fonte = c(
+    paste0("Plataforma Sucupira (período ", .obs_periodo_txt, ")"),
+    "Planilhas complementares do Programa (PPG/)",
+    "Currículos Lattes XML (Lattes xml/)",
+    "Sage Policy Profile (Impacto/Sage Policy Profiles/)",
+    "Classificação Qualis CAPES (Metrics/Qualis/)",
+    "Cache de resumos ODS (cache/ods-resumos.rds)",
+    "Cache de traduções ODS (cache/ods-ingles.rds)",
+    "Cache de sínteses Ollama (cache/ollama/)"
+  ),
+  Disponibilidade = c(
+    if (.obs_n_sucupira_xlsx > 0) paste0(.obs_n_sucupira_xlsx, " arquivo(s) .xlsx em ", .obs_m_anos, " ano(s)") else "Não disponível",
+    if (.obs_n_ppg_xlsx > 0) paste0(.obs_n_ppg_xlsx, " planilha(s) .xlsx") else "Não disponível",
+    if (.obs_n_lattes_xml > 0) paste0(.obs_n_lattes_xml, " arquivo(s) .xml") else "Não disponível",
+    if (.obs_n_sage_csv > 0) paste0(.obs_n_sage_csv, " arquivo(s) .csv") else "Não disponível",
+    if (.obs_n_qualis_xlsx > 0) paste0(.obs_n_qualis_xlsx, " arquivo(s) .xlsx") else "Não disponível",
+    if (file.exists(.obs_cache_resumos_path)) paste0(.obs_cache_resumos_n, " DOI(s) (", .obs_cache_resumos_ok, " com resumo)") else "Ausente nesta execução",
+    if (file.exists(.obs_cache_ingles_path)) paste0(.obs_cache_ingles_n, " registro(s) em cache") else "Ausente nesta execução",
+    if (.obs_n_ollama_cache > 0) paste0(.obs_n_ollama_cache, " síntese(s) em cache") else "Nenhuma síntese em cache"
+  ),
+  stringsAsFactors = FALSE,
+  check.names = FALSE
+)
+
+if (knitr::is_html_output()) {
+  knitr::kable(
+    .obs_inv,
+    align = c("l", "l"),
+    format = "html",
+    booktabs = TRUE,
+    caption = paste0("Inventário de dados e caches locais — edição ", .obs_periodo_txt)
+  ) %>%
+    kableExtra::kable_styling(
+      bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+      full_width = TRUE,
+      position = "center"
+    )
+} else if (knitr::is_latex_output()) {
+  options(tinytable_print_output = "latex")
+  tinytable::tt(
+    .obs_inv,
+    width = c(0.55, 0.45) * (21 - 3 - 3),
+    align = c("l", "l"),
+    caption = paste0("Inventário de dados e caches locais — edição ", .obs_periodo_txt)
+  ) %>%
+    tinytable::theme_latex(
+      rowhead = 1,
+      table = FALSE,
+      multipage = TRUE,
+      placement = "H"
+    ) %>%
+    tinytable::style_tt(i = 0, j = 1:2, bold = TRUE)
+}
+```
+
+As interfaces externas (APIs) integradas abrangem ORCID (posições convidadas, afiliações, serviços e comitês editoriais), Europe PMC, Crossref, Unpaywall, Elsevier/Scopus e Altmetric. Credenciais são lidas exclusivamente via variáveis de ambiente (`Sys.getenv()`), sem armazenamento em código-fonte. Na presente execução: `r paste(.obs_apis_status, collapse = "; ")`.`r if (!is.na(.obs_doc_n)) paste0(" Para o período selecionado, foram contabilizados ", .obs_doc_n, " docente(s) permanente(s) único(s).") else ""`
 
 ### 2. Saneamento, padronização e deduplicação
 
@@ -50,7 +233,7 @@ O mapeamento da produção nos 17 Objetivos de Desenvolvimento Sustentável da A
 
 As tabelas anuais do corpo docente utilizam a função auxiliar `marcar_docente_sem_vinculo()`, que substitui visualmente valores `0` por `-` exclusivamente para docentes sem vínculo ativo no ano correspondente da coluna, mantendo inalteradas as contagens efetivas subjacentes.
 
-Na seção de proposta curricular (item 1.1.2), a periodicidade estimada de oferta das disciplinas é derivada da razão $f = n / m$, em que $n$ representa o número de turmas distintas registradas no período e $m$ corresponde ao total de anos considerados no quadriênio (`Semestral` para $1 \le f \le 2$; `Anual` para $1/2 < f \le 1$; `Bienal` para $1/4 < f \le 1/2$; `Trienal` para $1/8 < f \le 1/4$; `Quadrienal` para $f \le 1/8$; e `Variável` para demais valores).
+Na seção de proposta curricular (item 1.1.2), a periodicidade estimada de oferta das disciplinas é derivada da razão $f = n / m$, em que $n$ representa o número de turmas distintas registradas no período e $m$ corresponde ao total de anos disponíveis no período selecionado (`r if (.obs_m_anos > 0) paste0("nesta edição, $m = ", .obs_m_anos, "$") else "conforme disponibilidade em `Sucupira/`"`): `Semestral` para $1 \le f \le 2$; `Anual` para $1/2 < f \le 1$; `Bienal` para $1/4 < f \le 1/2$; `Trienal` para $1/8 < f \le 1/4$; `Quadrienal` para $f \le 1/8$; e `Variável` para demais valores.
 
 Na análise de coerência dos trabalhos de conclusão de curso (item 2.1.1), os títulos de dissertações e teses agrupados por Linha de Pesquisa são normalizados (conversão para minúsculas, remoção de pontuação, algarismos e *stopwords* em português e inglês via `tm::stopwords()`). Para cada par único de Linhas de Pesquisa, aplica-se a análise de frequência lexical diferencial (*keyness*) implementada no pacote `corpora` (`corpora::keyness()`), calculando-se as estatísticas $G^2$, $\text{LogRatio}$ e $\text{PositiveLRC}$ com intervalo de confiança de 95% ($\alpha = 0{,}05$, $\lambda = 1$, sem ajuste de múltiplos testes), sendo exibidos apenas os termos com evidência estatística não nula.
 
