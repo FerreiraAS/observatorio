@@ -574,6 +574,30 @@ if (knitr::is_html_output() && !sjmisc::is_empty(summ.df)) {
     tinytable::style_tt(i = 1:nrow(summ.df), j = 1, bold = TRUE)
 }
 
+```
+
+```{r preenchimento-coleta-explicacao, eval = all(render_document, has.sucupira.files), echo = FALSE, warning = FALSE, message = FALSE, results = 'asis'}
+if (exists("summ.df") && is.data.frame(summ.df) && nrow(summ.df) > 0L) {
+  source("Scripts/ollama_explicabilidade.R", local = TRUE)
+  texto_explicacao <- explicar_autoavaliacao(
+    dados = summ.df,
+    titulo = "Preenchimento do Coleta - Quantidade de dados por aba, por ano",
+    metodo = paste(
+      "A coluna 'Aba' identifica cada aba da planilha de Conferência de Programa exportada da Plataforma Sucupira.",
+      "As demais colunas correspondem aos anos do quadriênio vigente e informam a contagem total de células não vazias (não-NA) em cada aba naquele ano.",
+      "Essa tabela é usada para verificar a completude do preenchimento ao longo do período; valores zero ou muito baixos indicam ausência ou pouca informação registrada."
+    )
+  )
+  if (!is.null(texto_explicacao) && nzchar(texto_explicacao)) {
+    if (knitr::is_html_output()) {
+      cat("\n\n**Interpretação automatizada (Ollama local):** ", texto_explicacao, "\n\n", sep = "")
+    } else {
+      texto_tex <- gsub("([%&$_#])", "\\\\\\1", texto_explicacao)
+      cat("\n\n\\textbf{Interpretação automatizada (Ollama local):} ", texto_tex, "\n\n", sep = "")
+    }
+  }
+}
+
 # Add LaTeX commands for new page and float barrier
 if(knitr::is_latex_output()) {
   cat('\\newpage')

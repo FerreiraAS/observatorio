@@ -67,10 +67,11 @@ explicar_autoavaliacao <- function(
 
   prompt <- paste(
     "Responda em português, em texto puro (sem formatação Markdown), de forma objetiva e técnica.",
-    "Não invente números, tendências ou causas que não estejam nos dados abaixo.",
-    "Elabore uma explicação concisa (1 a 2 parágrafos) abordando:",
-    "1. o que o indicador/método descrito mede e como interpretar as colunas;",
-    "2. os principais resultados, evoluções ou padrões visíveis na tabela (incluindo eventuais lacunas ou valores atípicos).",
+    "Use exclusivamente as informações fornecidas abaixo. Não invente significados de colunas, unidades de medida, números, tendências ou causas que não estejam explicitamente descritos no campo Método ou presentes em Dados (JSON).",
+    "Se o significado de uma coluna não estiver informado em Método, cite-a apenas pelo nome literal, sem especular sobre seu significado ou unidade.",
+    "Redija exatamente 1 parágrafo conciso (4 a 6 frases) abordando:",
+    "1. o que a tabela mede e como interpretar as colunas segundo o campo Método;",
+    "2. os principais valores, variações entre colunas/linhas, lacunas ou padrões visíveis em Dados (JSON), citando apenas números presentes no JSON.",
     if (nzchar(titulo)) paste0("\nSeção/Indicador: ", titulo) else "",
     if (nzchar(metodo)) paste0("Método: ", metodo) else "",
     paste0("Colunas: ", colunas),
