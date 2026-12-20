@@ -1,17 +1,4 @@
-libs <- c("curl", "xml2", "RSQLite", "uuid", "openxlsx")
-try({
-  # Load necessary libraries
-  sapply(libs, function(lib) {
-    library(lib, character.only = TRUE, quietly = TRUE)
-  })
-})
-# If the libraries are not installed, install them
-if (any(!libs %in% installed.packages())) {
-  install.packages(libs[!libs %in% installed.packages()], repos = "https://cloud.r-project.org/")
-  sapply(libs, function(lib) {
-    library(lib, character.only = TRUE, quietly = TRUE)
-  })
-}
+# Dependências carregadas via Scripts/all-required-packages.R (curl, xml2, DBI, RSQLite, uuid, openxlsx).
 
 process_lattes_folder <- function(input_folder, output_folder, save_format = "flat-excel", output_filename = "lattes_parsed") {
   
