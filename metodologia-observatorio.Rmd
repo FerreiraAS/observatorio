@@ -7,41 +7,55 @@ if (knitr::is_latex_output()) {
 }
 ```
 
-Este apêndice documenta as fontes de dados, regras de deduplicação, rotinas de consulta externa, algoritmos de classificação e critérios de apresentação utilizados pelo **Observatório** para consolidar os indicadores deste relatório.
+Este capítulo descreve o delineamento metodológico, as fontes de dados, os procedimentos de saneamento, as rotinas automatizadas de coleta em interfaces externas (APIs), os algoritmos de classificação e os critérios de síntese e apresentação adotados pelo **Observatório** para a produção deste relatório de autoavaliação.
 
-### 1. Seleção dos períodos e fontes de dados
+### 1. Delineamento e fontes de dados
 
-Os anos de análise são detectados automaticamente por `Scripts/years-sucupira.R`, que varre `Sucupira/` e considera apenas subpastas com nome de quatro dígitos contendo pelo menos uma planilha `.xlsx`. As bases integradas são:
+O relatório adota uma arquitetura reproduzível orientada a arquivos locais, na qual os períodos analisados são identificados automaticamente pelo script `Scripts/years-sucupira.R` mediante varredura do diretório `Sucupira/`. São incluídas apenas subpastas nomeadas com quatro dígitos que contenham ao menos uma planilha no formato `.xlsx`, restringindo-se a janela de apresentação ao quadriênio definido nos parâmetros de compilação (`params$quadrienal.vigente`).
 
-- **Plataforma Sucupira (CAPES):** exportações anuais *Conferência de Programa* (`Sucupira/<ANO>/`).
-- **Dados complementares do PPG (`PPG/`):** planilhas estruturadas (dados cadastrais, coordenação, infraestrutura, discentes, bolsas, financiadores, cooperações, planejamento estratégico e autoavaliação).
-- **Currículos e impacto:** arquivos XML da Plataforma Lattes (`Lattes xml/`), exportações CSV da Sage Policy Profile (`Impacto/Sage Policy Profiles/`) e planilha oficial Qualis CAPES (`Metrics/Qualis/`).
-- **APIs externas:** ORCID (posições convidadas, afiliações, serviços e comitês editoriais), Crossref, Europe PMC, Elsevier/Scopus (SJR e CiteScore) e Altmetric. Credenciais são lidas via variáveis de ambiente (`Sys.getenv()`), sem armazenamento no código-fonte.
+As informações consolidadas provêm de quatro grupos de fontes:
 
-### 2. Padronização, limpeza de DOIs e deduplicação
+1. **Plataforma Sucupira (CAPES):** exportações anuais *Conferência de Programa* (`Sucupira/<ANO>/`), utilizadas como fonte primária para docentes, discentes, egressos, disciplinas, turmas, projetos de pesquisa, financiadores, bancas de trabalhos de conclusão (TCC) e produções bibliográficas e técnicas.
+2. **Bases complementares do Programa (`PPG/`):** planilhas estruturadas contendo dados cadastrais, áreas de concentração, linhas de pesquisa, coordenação, infraestrutura laboratorial, bibliografia, financiadores, planejamento estratégico e instrumentos de autoavaliação.
+3. **Currículos, classificação de periódicos e impacto:** arquivos XML da Plataforma Lattes (`Lattes xml/`), registros de impacto em políticas públicas da Sage Policy Profile (`Impacto/Sage Policy Profiles/`) e tabela oficial Qualis CAPES (`Metrics/Qualis/`).
+4. **Interfaces externas (APIs):** serviços públicos e autenticados do ORCID (posições convidadas, afiliações, serviços e comitês editoriais), Europe PMC, Crossref, Unpaywall, Elsevier/Scopus e Altmetric. Quando exigidas, as chaves de acesso e credenciais são lidas exclusivamente a partir de variáveis de ambiente (`Sys.getenv()`), sem armazenamento em código-fonte.
 
-- **Identificação única:** cada obra é contabilizada uma única vez por `ID da Produção`, evitando dupla contagem quando há múltiplos autores, repetição entre abas ou duplicidade de título/DOI.
-- **Extração e saneamento de DOI:** na rotina de produção (`Scripts/resumos-ods.R`), são lidos os campos *Número do DOI* e *URL do DOI* (com prioridade ao primeiro), decodificando `%2f`, removendo espaços após `/` e extraindo o padrão `10.[0-9]{4,9}/...`. Nos demais fluxos, `Scripts/doi-cleaner.R` remove colchetes, prefixos (`doi:`, `DOI`) e URLs oficiais (`http(s)://(www.)?(dx.)?doi.org/`), com comparação *case-insensitive*, descartando como `NA` endereços que não correspondam a DOIs.
-- **Cache em disco (`cache/`):** consultas a APIs e resultados intermediários são salvos em arquivos `.rds` e cache do `knitr`, reduzindo chamadas externas repetidas e preservando reprodutibilidade entre execuções.
+### 2. Saneamento, padronização e deduplicação
 
-### 3. Métricas de qualidade de periódicos e visibilidade
+Com o objetivo de evitar dupla contagem e inconsistências decorrentes da consolidação multianual, cada produção científica é indexada e contabilizada uma única vez por seu `ID da Produção`, independentemente do número de autores, da presença em múltiplas abas ou de pequenas variações tipográficas de título.
 
-- **Qualis CAPES:** vinculado a partir da planilha em `Metrics/Qualis/`.
-- **Scopus / SCImago (`Scripts/scopus-from-issn.R`):** consulta `api.elsevier.com/content/serial/title/issn/<ISSN>` (com `SCOPUS_API_KEY`, quando definida) e extrai `source_id`, `SJR`, `SJR_year`, `CiteScore` e `CiteScore_year`.
-- **Altmetric e acesso aberto:** obtidos por DOI via API da Altmetric e metadados da Crossref, compondo os indicadores de *Altmetric Attention Score* (e desdobramento por canal), citações e proporção em acesso aberto. Ausência de identificador ou de registro na base externa é preservada como dado ausente (sem imputação).
+Os identificadores digitais de objeto (*Digital Object Identifiers*, DOI) passam por duas rotinas de higienização conforme o fluxo de análise. Na etapa de coleta de resumos (`Scripts/resumos-ods.R`), são lidos os campos *Número do DOI* e *URL do DOI* (com prioridade ao primeiro), decodificando-se sequências `%2f`, removendo-se espaços após barras (`/`) e extraindo-se a expressão regular correspondente ao padrão `10.[0-9]{4,9}/...`. Nos demais módulos, `Scripts/doi-cleaner.R` aplica limpeza vetorizada e insensível a maiúsculas e minúsculas (*case-insensitive*), removendo colchetes, prefixos (`doi:`, `DOI`) e URLs oficiais (`http(s)://(www.)?(dx.)?doi.org/`), convertendo em `NA` quaisquer endereços que não correspondam a DOIs válidos.
 
-### 4. Classificação dos Objetivos de Desenvolvimento Sustentável (ODS)
+Os resultados intermediários obtidos de APIs externas são armazenados em disco no diretório `cache/` (arquivos `.rds` e cache do `knitr`), minimizando requisições repetidas, protegendo contra instabilidades de rede e assegurando consistência entre compilações sucessivas.
 
-- **Coleta de resumos (`Scripts/resumos-ods.R`):** DOIs únicos são consultados em lotes de até 25 registros no Europe PMC (`resultType=core`, `pageSize=100`, timeout de 30 s). Para DOIs ainda sem resumo, aplica-se fallback individual na Crossref com intervalo de 0,25 s entre requisições (timeout de 15 s) e verificação exata do DOI retornado. Tags HTML são removidas do texto e o resultado é armazenado em `cache/ods-resumos.rds`; registros sem resumo são reconsultados apenas após 30 dias.
-- **Fallback por título:** quando não há resumo disponível para uma produção, o classificador utiliza o título registrado na Sucupira (`Fonte: Título (Sucupira)`).
-- **Detecção de idioma e tradução (`Scripts/classificar-ods.R`):** textos únicos são verificados localmente para inglês (`Scripts/idioma-ods.js` via `osascript` no macOS ou `cld3` como alternativa). Textos em outros idiomas são traduzidos para o inglês em lotes de 10 via Google Cloud Translation (`googleLanguageR::gl_translate`, usando `GL_AUTH` ou `GOOGLE_APPLICATION_CREDENTIALS`) e cacheados em `cache/ods-ingles.rds`, permitindo retomar lotes salvos em caso de erro.
-- **Classificação (`text2sdg`):** os textos em inglês são processados com `text2sdg::detect_sdg(..., synthetic = "equal")` (*Ensemble equal*). Como uma produção pode receber múltiplos ODS, gráficos de rosca e barras contabilizam associações produção–ODS, enquanto a cobertura considera cada `ID da Produção` uma única vez.
-- **Interpretação dos status sem ODS:** *Nenhum ODS identificado* indica texto analisado pelo modelo sem correspondência; *Tradução pendente* indica texto não-inglês aguardando credencial ou conclusão da API de tradução; *Consulta pendente* e *Falha na consulta* indicam DOI ainda não consultado ou erro de rede; e *Resumo indisponível* / *Título indisponível* indicam ausência de texto analisável na origem.
+### 3. Métricas de periódicos, citações, acesso aberto e atenção altmétrica
 
-### 5. Compilação e apresentação dos resultados
+A caracterização bibliométrica e de visibilidade da produção articula quatro fontes complementares:
 
-O mesmo código-fonte gera saída dupla: **HTML interativo** (tabelas pesquisáveis e exportáveis via `DT`/`kableExtra` e gráficos dinâmicos) e **PDF** diagramado via **XeLaTeX** (tabelas estáticas via `tinytable`, cabeçalhos e rodapés de fonte padronizados). Páginas largas utilizam ambiente paisagem (`\blandscape` / `\elandscape`), com retorno automático ao modo retrato neste apêndice.
+- **Qualis CAPES:** vinculado à produção a partir do casamento por ISSN com a planilha oficial depositada em `Metrics/Qualis/`.
+- **Scopus e SCImago (`Scripts/scopus-from-issn.R`):** obtidos via consulta ao *endpoint* `https://api.elsevier.com/content/serial/title/issn/<ISSN>` (autenticada por `SCOPUS_API_KEY`, quando definida), extraindo-se `source_id`, `SJR`, `SJR_year`, `CiteScore` e `CiteScore_year` para cada registro correspondente.
+- **Acesso aberto e citações (`Scripts/crossref-from-dois.R`):** o status de acesso aberto (`is_oa`) é recuperado por DOI junto à API do **Unpaywall** (`roadoi::oadoi_fetch`, mediante o e-mail informado em `OPEN_ACCESS_EMAIL`), enquanto a contagem de citações (`citations`) é consultada na API da **Crossref** (`rcrossref::cr_citation_count`, com chave opcional `CROSSREF_API_KEY`).
+- **Altmetric (`Scripts/altmetric-from-dois.R`):** consultado por DOI em `https://api.altmetric.com/v1/doi/<DOI>` (com `ALTMETRIC_API_KEY`, quando configurada). O *Altmetric Attention Score* é convertido para número inteiro mediante arredondamento para cima (`ceiling()`), preservando-se os desdobramentos por canal (redes sociais, notícias, Wikipédia, políticas públicas, diretrizes, patentes, vídeos, podcasts e leitores no Mendeley). Campos de contagem retornados vazios pela API para um DOI encontrado são convertidos em `0`; por sua vez, a ausência de DOI ou de registro na base externa permanece como dado ausente (`NA`), sem imputação.
 
-### 6. Sínteses textuais locais (opcional)
+### 4. Classificação automatizada nos Objetivos de Desenvolvimento Sustentável (ODS)
 
-Quando o servidor local Ollama está ativo, `Scripts/ollama_explicabilidade.R` permite gerar parágrafos explicativos sobre o método e os resultados de tabelas selecionadas, sem inventar valores ausentes. Cada texto é salvo em `cache/ollama/<md5>.rds` (chave MD5 de modelo, temperatura e prompt via `tools::md5sum()`), garantindo que renderizações futuras offline mantenham o mesmo conteúdo.
+O mapeamento da produção nos 17 Objetivos de Desenvolvimento Sustentável da Agenda 2030 segue um *pipeline* sequencial de quatro estágios:
+
+1. **Coleta de resumos (`Scripts/resumos-ods.R`):** os DOIs únicos são consultados em lotes de até 25 registros na API do Europe PMC (`resultType = core`, `pageSize = 100`, tempo limite de 30 s). Para DOIs que permanecem sem resumo, executa-se consulta individual de contingência (*fallback*) na Crossref, com intervalo de 0,25 s entre requisições, tempo limite de 15 s e validação exata do DOI retornado. Marcações HTML são removidas do texto e os resultados são persistidos em `cache/ods-resumos.rds`. Registros sem resumo localizado são reconsultados somente após intervalo mínimo de 30 dias.
+2. **Contingência por título:** na indisponibilidade de resumo válido, o classificador recorre ao título da produção registrado na Plataforma Sucupira (`Fonte: Título (Sucupira)`).
+3. **Detecção de idioma e tradução (`Scripts/classificar-ods.R`):** cada texto único é avaliado localmente quanto à escrita em língua inglesa (`Scripts/idioma-ods.js` via `osascript` no macOS ou pacote `cld3` como alternativa). Textos classificados em outros idiomas são traduzidos para o inglês em lotes de 10 por meio do Google Cloud Translation (`googleLanguageR::gl_translate`, autenticado por `GL_AUTH` ou `GOOGLE_APPLICATION_CREDENTIALS`). As traduções são gravadas incrementalmente em `cache/ods-ingles.rds`, permitindo retomada sem perda de lotes já processados.
+4. **Classificação e interpretação de status (`text2sdg`):** os textos em inglês são submetidos à função `text2sdg::detect_sdg(..., synthetic = "equal")` (estratégia *Ensemble equal*). Como uma única obra pode alinhar-se a múltiplos ODS, gráficos de distribuição (rosca e barras) contabilizam associações *produção–ODS*, ao passo que os indicadores de cobertura contabilizam cada `ID da Produção` uma única vez. Produções sem ODS atribuído recebem rótulos explícitos de rastreabilidade: *Nenhum ODS identificado* (texto analisado sem correspondência), *Tradução pendente* (texto não inglês aguardando credencial ou execução da API de tradução), *Consulta pendente* e *Falha na consulta* (DOI ainda não consultado ou erro de comunicação) e *Resumo indisponível* / *Título indisponível* (ausência de texto analisável na origem).
+
+### 5. Regras de apresentação, sínteses estatísticas e análise textual
+
+As tabelas anuais do corpo docente utilizam a função auxiliar `marcar_docente_sem_vinculo()`, que substitui visualmente valores `0` por `-` exclusivamente para docentes sem vínculo ativo no ano correspondente da coluna, mantendo inalteradas as contagens efetivas subjacentes.
+
+Na seção de proposta curricular (item 1.1.2), a periodicidade estimada de oferta das disciplinas é derivada da razão $f = n / m$, em que $n$ representa o número de turmas distintas registradas no período e $m$ corresponde ao total de anos considerados no quadriênio (`Semestral` para $1 \le f \le 2$; `Anual` para $1/2 < f \le 1$; `Bienal` para $1/4 < f \le 1/2$; `Trienal` para $1/8 < f \le 1/4$; `Quadrienal` para $f \le 1/8$; e `Variável` para demais valores).
+
+Na análise de coerência dos trabalhos de conclusão de curso (item 2.1.1), os títulos de dissertações e teses agrupados por Linha de Pesquisa são normalizados (conversão para minúsculas, remoção de pontuação, algarismos e *stopwords* em português e inglês via `tm::stopwords()`). Para cada par único de Linhas de Pesquisa, aplica-se a análise de frequência lexical diferencial (*keyness*) implementada no pacote `corpora` (`corpora::keyness()`), calculando-se as estatísticas $G^2$, $\text{LogRatio}$ e $\text{PositiveLRC}$ com intervalo de confiança de 95% ($\alpha = 0{,}05$, $\lambda = 1$, sem ajuste de múltiplos testes), sendo exibidos apenas os termos com evidência estatística não nula.
+
+### 6. Reprodutibilidade computacional e compilação
+
+O relatório é gerado em ambiente **R Markdown** a partir de uma única base de código capaz de produzir simultaneamente duas saídas: versão **HTML interativa** (com tabelas pesquisáveis e exportáveis via `DT`, `gt`, `gtsummary` e `kableExtra`, além de gráficos dinâmicos) e versão **PDF** diagramada via **XeLaTeX** (com tabelas estáticas em `tinytable` e `kableExtra`, notas de fonte padronizadas e alternância controlada entre orientação paisagem via `\blandscape`/`\elandscape` e retrato neste apêndice).
+
+De forma opcional, quando um servidor local Ollama encontra-se disponível, `Scripts/ollama_explicabilidade.R` permite gerar sínteses textuais descritivas sobre o método e os resultados de tabelas selecionadas, sob instrução explícita de não extrapolar nem inventar valores ausentes. Cada resposta é indexada por chave MD5 (`tools::md5sum()`) derivada do modelo, da temperatura e do texto do *prompt*, sendo armazenada em `cache/ollama/<md5>.rds` para garantir reprodutibilidade mesmo em compilações *offline* posteriores.
