@@ -1,8 +1,8 @@
-# Observatório CR
+# Observatório
 
-O [Observatório CR](https://ppgcr-unisuam.github.io/observatoriocr/) reúne dados do **Programa de Pós-graduação em Ciências da Reabilitação do Centro Universitário Augusto Motta (PPGCR-UNISUAM)**. Permite acompanhar a formação de pesquisadores, consultar a produção bibliográfica e técnica e examinar indicadores de impacto e relatórios de autoavaliação.
+O [Observatório](https://ferreiraas.github.io/observatorio/) é um modelo em R Markdown para reunir e publicar dados de **Programas de Pós-Graduação (PPGs)** brasileiros. Permite acompanhar a formação de pesquisadores, consultar a produção bibliográfica e técnica e examinar indicadores de impacto, Objetivos de Desenvolvimento Sustentável (ODS) e relatórios de autoavaliação.
 
-[Consultar os ODS](https://ppgcr-unisuam.github.io/observatoriocr/ods.html) · [Ver a autoavaliação de 2025–2028](https://ppgcr-unisuam.github.io/observatoriocr/autoavaliacao-2025-2028.html) · [Acessar o modelo para outros programas](https://ferreiraas.github.io/observatorio/)
+[Consultar o modelo publicado](https://ferreiraas.github.io/observatorio/) · [Ver exemplo (Observatório CR)](https://ppgcr-unisuam.github.io/observatoriocr/)
 
 <a href="https://zenodo.org/badge/latestdoi/580590445"><img src="https://zenodo.org/badge/580590445.svg" alt="DOI"/></a>
 
@@ -45,7 +45,7 @@ Copyright © 2021-2026 Arthur de Sá Ferreira, DSc. Todos os direitos reservados
 
 ## Instalação
 
-1. Abra [observatorioCR.Rproj](observatorioCR.Rproj) no [RStudio](https://posit.co/download/rstudio-desktop/) com [R](https://www.r-project.org/) e Pandoc disponíveis. Execute os comandos na raiz do projeto.
+1. Abra [observatorio.Rproj](observatorio.Rproj) no [RStudio](https://posit.co/download/rstudio-desktop/) com [R](https://www.r-project.org/) e Pandoc disponíveis. Execute os comandos na raiz do projeto.
 2. Para os relatórios em PDF, instale uma distribuição LaTeX com XeLaTeX. Para as capturas de páginas, disponibilize Chrome ou Chromium para o pacote `chromote`.
 3. Em uma sessão nova do R, execute o comando abaixo. O [script de dependências](Scripts/all-required-packages.R) verifica e carrega os pacotes. Se algum estiver ausente, instale os pacotes indicados e repita a verificação.
 
@@ -96,7 +96,7 @@ O **Observatório** pode exibir informações complementares, não disponíveis 
 | Produção e parcerias | `Produção.xlsx`, `Cooperações.xlsx`, `Financiadores.xlsx` |
 | Planejamento e avaliação | `Planejamento estratégico.xlsx`, `Autoavaliação PPG.xlsx`, `Avaliação CAPES.xlsx` |
 
-Consulte os [modelos de planilhas do programa](PPG/). Para adaptar o Observatório a outro PPG, substitua os dados de exemplo pelos do programa, preservando nomes de arquivos, abas e colunas. Comece por `PPG/Dados Cadastrais.xlsx` e confira a identidade visual em `PPG/Images/`.
+Consulte os [modelos de planilhas do programa](_Modelos/PPG/). Para adaptar o Observatório a outro PPG, substitua os dados de exemplo pelos do programa, preservando nomes de arquivos, abas e colunas. Comece por [_programa.yml](_programa.yml) e `PPG/Dados Cadastrais.xlsx`, e confira a identidade visual em `PPG/Images/`.
 
 ### Métricas
 
@@ -159,7 +159,7 @@ Elsevier_API="KEY"
 
 ## Objetivos de Desenvolvimento Sustentável
 
-A [página ODS](https://ppgcr-unisuam.github.io/observatoriocr/ods.html) apresenta uma tabela geral e uma tabela para cada um dos 17 objetivos. Clique em uma fatia da rosca ou em um item da legenda para consultar as produções daquele objetivo. As tabelas permitem pesquisar, copiar e exportar os resultados em CSV ou PDF.
+A [página ODS](ods.Rmd) apresenta uma tabela geral e uma tabela para cada um dos 17 objetivos. Clique em uma fatia da rosca ou em um item da legenda para consultar as produções daquele objetivo. As tabelas permitem pesquisar, copiar e exportar os resultados em CSV ou PDF.
 
 ### Como interpretar os gráficos
 
@@ -285,6 +285,7 @@ Antes de publicar, revise os arquivos que serão enviados ao GitHub, incluindo a
 ### [**USP**](https://www5.usp.br) **\| Universidade de São Paulo**
 
 -   [**Observatório PPGPosReab**](https://ppgreab.github.io/Observatorio-PPGPosReab-USP/) \| Programa de Pós-graduação em Ciências da Reabilitação
+-   **Observatório USP-RP** \| Programa de Pós-graduação em Reabilitação e Desempenho Funcional
 
 ### [**IFRJ**](https://www.ifrj.edu.br) **\| Instituto Federal do Rio de Janeiro**
 
@@ -301,6 +302,10 @@ Antes de publicar, revise os arquivos que serão enviados ao GitHub, incluindo a
 ### [**UFF**](https://www.uff.br) **\| Universidade Federal Fluminense**
 
 -   [**Observatório PPGCN**](https://ppgcn-uff.github.io/observatorio/) \| Programa de Pós-graduação em Ciências da Nutrição
+
+### **UFSCar** **\| Universidade Federal de São Carlos**
+
+-   **Observatório UFSCar** \| Programa de Pós-graduação em Fisioterapia
 
 ### [**UNIEVANGÉLICA**](https://www4.unievangelica.edu.br) **\| Universidade Evangélica de Goiás**
 

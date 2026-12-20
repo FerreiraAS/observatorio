@@ -140,6 +140,13 @@ htmltools::HTML('<iframe src="https://ppgcn-uff.github.io/observatorio/" style="
 
 cat('<br>')
 cat('<br>')
+
+htmltools::HTML("<h1>UNISUAM | PPGSB</h1>")
+htmltools::HTML('<iframe src="https://hs.unisuam.edu.br/ppgsb-saude-biopsicossocial" style="width:100%; height:600px; border:2px solid white;"></iframe>')
+htmltools::HTML('<p><a href="https://hs.unisuam.edu.br/ppgsb-saude-biopsicossocial" target="_blank" rel="noopener">Acessar Observatório UNISUAM | PPGSB</a></p>')
+
+cat('<br>')
+cat('<br>')
 ```
 
 ```{r sintese-coerencia, include = FALSE, eval = has.sucupira.files}
