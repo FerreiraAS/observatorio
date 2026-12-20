@@ -1,4 +1,5 @@
-# Explicabilidade local dos métodos e resultados da autoavaliação via Ollama.
+# Explicabilidade local dos métodos e resultados da autoavaliação via Ollama,
+# com cache em disco (cache/ollama/) indexado por hash MD5 dos dados e do prompt.
 #
 # Pré-requisitos:
 #   1. Instalar o Ollama (https://ollama.com/download).
@@ -27,6 +28,13 @@ ollama_disponivel <- function(
   }, error = function(e) FALSE)
 }
 
+ollama_cache_key <- function(texto) {
+  tmp <- tempfile()
+  on.exit(unlink(tmp), add = TRUE)
+  writeLines(texto, con = tmp, useBytes = TRUE)
+  unname(tools::md5sum(tmp))
+}
+
 explicar_autoavaliacao <- function(
   dados,
   titulo = "",
@@ -35,15 +43,13 @@ explicar_autoavaliacao <- function(
   base_url = Sys.getenv("OLLAMA_URL", "http://localhost:11434"),
   max_rows = 50L,
   temperature = 0,
-  timeout_sec = 120
+  timeout_sec = 120,
+  cache_dir = "cache/ollama",
+  usar_cache = TRUE,
+  forcar_atualizacao = FALSE
 ) {
   if (!is.data.frame(dados) || nrow(dados) == 0L) {
     message("explicar_autoavaliacao: tabela vazia ou inválida; nenhum texto gerado.")
-    return(invisible(NULL))
-  }
-
-  if (!ollama_disponivel(base_url = base_url)) {
-    message("explicar_autoavaliacao: servidor Ollama indisponível em ", base_url, ".")
     return(invisible(NULL))
   }
 
@@ -72,6 +78,21 @@ explicar_autoavaliacao <- function(
     paste0("Dados (JSON): ", dados_json),
     sep = "\n"
   )
+
+  chave <- ollama_cache_key(paste(model_name, temperature, prompt, sep = "\n---\n"))
+  cache_file <- file.path(cache_dir, paste0(chave, ".rds"))
+
+  if (usar_cache && !forcar_atualizacao && file.exists(cache_file)) {
+    cached <- tryCatch(readRDS(cache_file), error = function(e) NULL)
+    if (is.list(cached) && !is.null(cached$texto) && nzchar(cached$texto)) {
+      return(cached$texto)
+    }
+  }
+
+  if (!ollama_disponivel(base_url = base_url)) {
+    message("explicar_autoavaliacao: servidor Ollama indisponível em ", base_url, " (sem cache para esta tabela).")
+    return(invisible(NULL))
+  }
 
   payload <- list(
     model = model_name,
@@ -102,6 +123,26 @@ explicar_autoavaliacao <- function(
     parsed <- httr::content(response, as = "parsed", encoding = "UTF-8")
     texto <- trimws(as.character(parsed$response %||% ""))
     if (!nzchar(texto)) return(invisible(NULL))
+
+    if (usar_cache) {
+      dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
+      tryCatch(
+        saveRDS(
+          list(
+            texto = texto,
+            model = model_name,
+            titulo = titulo,
+            metodo = metodo,
+            gerado_em = Sys.time()
+          ),
+          file = cache_file
+        ),
+        error = function(e) {
+          message("explicar_autoavaliacao: não foi possível gravar cache (", conditionMessage(e), ").")
+        }
+      )
+    }
+
     texto
   }, error = function(e) {
     message("explicar_autoavaliacao: falha na requisição ao Ollama (", conditionMessage(e), ").")
