@@ -2298,7 +2298,7 @@ names(sucupira.list) <- as.character(anos)
 
 síntese.ano <- c()
 for (i in 1:length(quadrienal.vigente)) {
-  source("Scripts/síntese-sucupira.R", local = knitr::knit_global())
+  source("Scripts/sintese-sucupira.R", local = knitr::knit_global())
   síntese.ano <-
     dplyr::bind_rows(síntese.ano,
                      sintese(
