@@ -22,12 +22,13 @@
 }, error = function(e) integer(0))
 
 .obs_anos_periodo <- tryCatch({
-  if (exists("quadrienal.vigente") && length(quadrienal.vigente) > 0) {
-    sort(unique(as.integer(quadrienal.vigente)))
-  } else if (length(.obs_anos_param) > 0 && length(.obs_anos_disponiveis) > 0) {
-    .obs_anos_disponiveis[.obs_anos_disponiveis %in% .obs_anos_param]
+  if (length(.obs_anos_disponiveis) == 0) {
+    integer(0)
+  } else if (exists("quadrienal.vigente") && length(quadrienal.vigente) > 0) {
+    cand <- sort(unique(as.integer(quadrienal.vigente)))
+    .obs_anos_disponiveis[.obs_anos_disponiveis %in% cand]
   } else if (length(.obs_anos_param) > 0) {
-    .obs_anos_param
+    .obs_anos_disponiveis[.obs_anos_disponiveis %in% .obs_anos_param]
   } else {
     .obs_anos_disponiveis
   }
@@ -49,7 +50,7 @@
 }
 
 .obs_status_periodo <- if (length(.obs_anos_periodo) == 0) {
-  "nenhum ano localizado em `Sucupira/`"
+  "nenhum ano localizado em Sucupira/"
 } else if (length(.obs_anos_faltantes) == 0 && length(.obs_anos_param) > 0) {
   paste0("período completo (", paste(.obs_anos_periodo, collapse = ", "), "; $m = ", .obs_m_anos, "$)")
 } else if (length(.obs_anos_faltantes) > 0) {
