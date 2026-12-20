@@ -84,7 +84,7 @@ source("Scripts/cover-3.R", local = knitr::knit_global())
 ```
 
 ```{r, eval = all(knitr::is_html_output(), has.avaliacao)}
-cat("## **Consolidado** {#avalicao-capes}")
+cat("## **Consolidado** {#avaliacao-capes}")
 cat('\n\n')
 cat('<hr style="height:2px;border-width:0;color:black;background-color:black">')
 cat('\n\n')

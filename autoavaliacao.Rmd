@@ -218,7 +218,7 @@ source("Scripts/cover-2.R", local = knitr::knit_global())
 ```
 
 ```{r, eval = all(render_document, knitr::is_html_output(), has.avaliacao)}
-cat("## **Avaliação CAPES** {#avalicao-capes .tabset}")
+cat("## **Avaliação CAPES** {#avaliacao-capes .tabset}")
 cat('\n\n')
 cat('<hr style="height:2px;border-width:0;color:black;background-color:black">')
 cat('\n\n')
@@ -305,7 +305,7 @@ for (j in 1:length(abas)) {
 ```
 
 ```{r, eval = all(render_document, knitr::is_html_output(), has.autoavaliacao)}
-cat("## **Autoavaliação PPG** {#autoavalicao-ppg .tabset}")
+cat("## **Autoavaliação PPG** {#autoavaliacao-ppg .tabset}")
 cat('\n\n')
 cat('<hr style="height:2px;border-width:0;color:black;background-color:black">')
 cat('\n\n')
