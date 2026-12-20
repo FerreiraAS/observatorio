@@ -1,0 +1,47 @@
+```{r metodologia-obs-header, echo = FALSE, results = 'asis'}
+if (knitr::is_latex_output()) {
+  cat("\\section*{Metodologia de cálculo e apresentação dos resultados}\n")
+  cat("\\addcontentsline{toc}{section}{Metodologia de cálculo e apresentação dos resultados}\n\n")
+} else {
+  cat("\n## Metodologia de cálculo e apresentação dos resultados\n\n")
+}
+```
+
+Este apêndice documenta as fontes de dados, regras de deduplicação, rotinas de consulta externa, algoritmos de classificação e critérios de apresentação utilizados pelo **Observatório** para consolidar os indicadores deste relatório.
+
+### 1. Seleção dos períodos e fontes de dados
+
+Os anos de análise são detectados automaticamente por `Scripts/years-sucupira.R`, que varre `Sucupira/` e considera apenas subpastas com nome de quatro dígitos contendo pelo menos uma planilha `.xlsx`. As bases integradas são:
+
+- **Plataforma Sucupira (CAPES):** exportações anuais *Conferência de Programa* (`Sucupira/<ANO>/`).
+- **Dados complementares do PPG (`PPG/`):** planilhas estruturadas (dados cadastrais, coordenação, infraestrutura, discentes, bolsas, financiadores, cooperações, planejamento estratégico e autoavaliação).
+- **Currículos e impacto:** arquivos XML da Plataforma Lattes (`Lattes xml/`), exportações CSV da Sage Policy Profile (`Impacto/Sage Policy Profiles/`) e planilha oficial Qualis CAPES (`Metrics/Qualis/`).
+- **APIs externas:** ORCID (posições convidadas, afiliações, serviços e comitês editoriais), Crossref, Europe PMC, Elsevier/Scopus (SJR e CiteScore) e Altmetric. Credenciais são lidas via variáveis de ambiente (`Sys.getenv()`), sem armazenamento no código-fonte.
+
+### 2. Padronização, limpeza de DOIs e deduplicação
+
+- **Identificação única:** cada obra é contabilizada uma única vez por `ID da Produção`, evitando dupla contagem quando há múltiplos autores, repetição entre abas ou duplicidade de título/DOI.
+- **Extração e saneamento de DOI:** na rotina de produção (`Scripts/resumos-ods.R`), são lidos os campos *Número do DOI* e *URL do DOI* (com prioridade ao primeiro), decodificando `%2f`, removendo espaços após `/` e extraindo o padrão `10.[0-9]{4,9}/...`. Nos demais fluxos, `Scripts/doi-cleaner.R` remove colchetes, prefixos (`doi:`, `DOI`) e URLs oficiais (`http(s)://(www.)?(dx.)?doi.org/`), com comparação *case-insensitive*, descartando como `NA` endereços que não correspondam a DOIs.
+- **Cache em disco (`cache/`):** consultas a APIs e resultados intermediários são salvos em arquivos `.rds` e cache do `knitr`, reduzindo chamadas externas repetidas e preservando reprodutibilidade entre execuções.
+
+### 3. Métricas de qualidade de periódicos e visibilidade
+
+- **Qualis CAPES:** vinculado a partir da planilha em `Metrics/Qualis/`.
+- **Scopus / SCImago (`Scripts/scopus-from-issn.R`):** consulta `api.elsevier.com/content/serial/title/issn/<ISSN>` (com `SCOPUS_API_KEY`, quando definida) e extrai `source_id`, `SJR`, `SJR_year`, `CiteScore` e `CiteScore_year`.
+- **Altmetric e acesso aberto:** obtidos por DOI via API da Altmetric e metadados da Crossref, compondo os indicadores de *Altmetric Attention Score* (e desdobramento por canal), citações e proporção em acesso aberto. Ausência de identificador ou de registro na base externa é preservada como dado ausente (sem imputação).
+
+### 4. Classificação dos Objetivos de Desenvolvimento Sustentável (ODS)
+
+- **Coleta de resumos (`Scripts/resumos-ods.R`):** DOIs únicos são consultados em lotes de até 25 registros no Europe PMC (`resultType=core`, `pageSize=100`, timeout de 30 s). Para DOIs ainda sem resumo, aplica-se fallback individual na Crossref com intervalo de 0,25 s entre requisições (timeout de 15 s) e verificação exata do DOI retornado. Tags HTML são removidas do texto e o resultado é armazenado em `cache/ods-resumos.rds`; registros sem resumo são reconsultados apenas após 30 dias.
+- **Fallback por título:** quando não há resumo disponível para uma produção, o classificador utiliza o título registrado na Sucupira (`Fonte: Título (Sucupira)`).
+- **Detecção de idioma e tradução (`Scripts/classificar-ods.R`):** textos únicos são verificados localmente para inglês (`Scripts/idioma-ods.js` via `osascript` no macOS ou `cld3` como alternativa). Textos em outros idiomas são traduzidos para o inglês em lotes de 10 via Google Cloud Translation (`googleLanguageR::gl_translate`, usando `GL_AUTH` ou `GOOGLE_APPLICATION_CREDENTIALS`) e cacheados em `cache/ods-ingles.rds`, permitindo retomar lotes salvos em caso de erro.
+- **Classificação (`text2sdg`):** os textos em inglês são processados com `text2sdg::detect_sdg(..., synthetic = "equal")` (*Ensemble equal*). Como uma produção pode receber múltiplos ODS, gráficos de rosca e barras contabilizam associações produção–ODS, enquanto a cobertura considera cada `ID da Produção` uma única vez.
+- **Interpretação dos status sem ODS:** *Nenhum ODS identificado* indica texto analisado pelo modelo sem correspondência; *Tradução pendente* indica texto não-inglês aguardando credencial ou conclusão da API de tradução; *Consulta pendente* e *Falha na consulta* indicam DOI ainda não consultado ou erro de rede; e *Resumo indisponível* / *Título indisponível* indicam ausência de texto analisável na origem.
+
+### 5. Compilação e apresentação dos resultados
+
+O mesmo código-fonte gera saída dupla: **HTML interativo** (tabelas pesquisáveis e exportáveis via `DT`/`kableExtra` e gráficos dinâmicos) e **PDF** diagramado via **XeLaTeX** (tabelas estáticas via `tinytable`, cabeçalhos e rodapés de fonte padronizados). Páginas largas utilizam ambiente paisagem (`\blandscape` / `\elandscape`), com retorno automático ao modo retrato neste apêndice.
+
+### 6. Sínteses textuais locais (opcional)
+
+Quando o servidor local Ollama está ativo, `Scripts/ollama_explicabilidade.R` permite gerar parágrafos explicativos sobre o método e os resultados de tabelas selecionadas, sem inventar valores ausentes. Cada texto é salvo em `cache/ollama/<md5>.rds` (chave MD5 de modelo, temperatura e prompt via `tools::md5sum()`), garantindo que renderizações futuras offline mantenham o mesmo conteúdo.

@@ -54,12 +54,12 @@ for (input in 1:dim(df_scopus)[1]) {
         # bind rows data
         doi_with_metrics[input, columns_to_grab] <- t(split_data.2)[2, ]
         
-        # get values
-        doi_with_metrics$source_id <- as.numeric(split_data[[match("source-id", split_names)]][2])
-        doi_with_metrics$SJR_year <- as.numeric(split_data[[match("SJRList", split_names) + 1]][2])
-        doi_with_metrics$SJR <- as.numeric(gsub("\\[|\\]|\\{|\\}", "", split_data[[match("SJRList", split_names) + 2]][2]))
-        doi_with_metrics$CiteScore <- as.numeric(split_data[[match("citeScoreYearInfoList", split_names)]][3])
-        doi_with_metrics$CiteScore_year <- as.numeric(split_data[[match("citeScoreCurrentMetricYear", split_names)]][2])
+        # get values (assign to current row `input` to avoid overwriting prior rows)
+        doi_with_metrics$source_id[input] <- as.numeric(split_data[[match("source-id", split_names)]][2])
+        doi_with_metrics$SJR_year[input] <- as.numeric(split_data[[match("SJRList", split_names) + 1]][2])
+        doi_with_metrics$SJR[input] <- as.numeric(gsub("\\[|\\]|\\{|\\}", "", split_data[[match("SJRList", split_names) + 2]][2]))
+        doi_with_metrics$CiteScore[input] <- as.numeric(split_data[[match("citeScoreYearInfoList", split_names)]][3])
+        doi_with_metrics$CiteScore_year[input] <- as.numeric(split_data[[match("citeScoreCurrentMetricYear", split_names)]][2])
         # clean up the environment
         rm(raw_data)
       }

@@ -171,10 +171,10 @@ A [página ODS](ods.Rmd) apresenta uma tabela geral e uma tabela para cada um do
 ### Como a classificação funciona
 
 1. [resumos-ods.R](Scripts/resumos-ods.R) extrai os DOIs da aba `Produções - Detalhes`, reúne os registros por DOI e busca os resumos no [Europe PMC](https://europepmc.org/). Quando o resumo não está disponível nessa fonte, consulta a [Crossref](https://www.crossref.org/).
-2. [classificar-ods.R](Scripts/classificar-ods.R) analisa localmente os resumos disponíveis com `text2sdg::detect_sdg()`, usando o modelo *Ensemble equal*. O texto é processado no idioma original, sem tradução. Como os termos de busca estão em inglês, a identificação pode ser menos sensível em outros idiomas. Consulte o [artigo sobre o text2sdg](https://journal.r-project.org/articles/RJ-2024-005/).
+2. [classificar-ods.R](Scripts/classificar-ods.R) utiliza o resumo disponível (ou o título da Sucupira como fallback), detecta localmente textos em inglês (`Scripts/idioma-ods.js` no macOS ou `cld3`), traduz textos em outros idiomas para o inglês via Google Cloud Translation (`cache/ods-ingles.rds`, usando `GL_AUTH` ou `GOOGLE_APPLICATION_CREDENTIALS`) e classifica com `text2sdg::detect_sdg()`, modelo *Ensemble equal*. Consulte o [artigo sobre o text2sdg](https://journal.r-project.org/articles/RJ-2024-005/).
 3. [donut-ods.R](Scripts/donut-ods.R) gera a rosca das páginas inicial e ODS. Ambas utilizam a mesma classificação.
 
-**Nenhum ODS identificado** indica que o modelo analisou o resumo e não atribuiu um objetivo. Isso não exclui uma contribuição da pesquisa. **Consulta pendente**, **Falha na consulta** e **Resumo indisponível** indicam que o texto ainda não foi analisado.
+**Nenhum ODS identificado** indica que o modelo analisou o texto e não atribuiu um objetivo. Isso não exclui uma contribuição da pesquisa. **Tradução pendente**, **Consulta pendente**, **Falha na consulta**, **Resumo indisponível** e **Título indisponível** indicam que o texto ainda não pôde ser analisado.
 
 ## Como gerar o site e os relatórios
 
