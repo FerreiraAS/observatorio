@@ -1,77 +1,115 @@
-# 1. Instalar o Ollama
-# Acesse: https://ollama.com/download
-# Faça o download e instale o Ollama de acordo com seu sistema operacional (Windows, macOS ou Linux).
-# Após instalado, abra o terminal e execute para verificar:
-#   ollama version
-# 
-# 2. Baixar o modelo Qwen2.5-VL:7B
-# Obs.: Este modelo suporta entrada multimodal e tem suporte a texto + imagem (mesmo que você só use texto neste caso).
-# No terminal:
-#   ollama pull qwen2.5vl:7b
-# Aguarde o download (~7–9 GB, dependendo da versão).
-# 
-# 3. Verifique se o modelo está disponível
-# ollama list
-# Você deve ver algo como:
-#   MODEL              SIZE
-# qwen2.5vl:7b       7.1 GB
-# 
-# 4. Inicie o Ollama como servidor local (caso não esteja rodando)
-# Por padrão, o Ollama inicia automaticamente ao chamar um modelo.
-# Para garantir, rode:
-#   ollama run qwen2.5vl:7b
-# Você verá uma resposta inicial do modelo, e ele ficará escutando em http://localhost:11434.
+# Explicabilidade local dos métodos e resultados da autoavaliação via Ollama.
+#
+# Pré-requisitos:
+#   1. Instalar o Ollama (https://ollama.com/download).
+#   2. Baixar o modelo desejado, ex.: ollama pull qwen2.5vl:7b
+#   3. Opcionalmente definir no ~/.Renviron:
+#        OLLAMA_URL="http://localhost:11434"
+#        OLLAMA_MODEL="qwen2.5vl:7b"
+#
+# Uso em um chunk Rmd:
+#   source("Scripts/ollama_explicabilidade.R", local = TRUE)
+#   texto <- explicar_autoavaliacao(
+#     dados = minha_tabela,
+#     titulo = "Produção bibliográfica por estrato Qualis",
+#     metodo = "Contagem de artigos únicos por ID da Produção no quadriênio."
+#   )
+#   if (!is.null(texto)) cat(texto)
 
-# teste de conexão
-test <- httr::GET("http://localhost:11434")
-httr::status_code(test)
+ollama_disponivel <- function(
+  base_url = Sys.getenv("OLLAMA_URL", "http://localhost:11434"),
+  timeout_sec = 3
+) {
+  url <- sub("/+$", "", base_url)
+  tryCatch({
+    resp <- httr::GET(url, httr::timeout(timeout_sec))
+    httr::status_code(resp) >= 200 && httr::status_code(resp) < 500
+  }, error = function(e) FALSE)
+}
 
-# --- CONFIG ---
-base_url <- "http://localhost:11434/api/generate"
-model_name <- "Qwen3-VL:7B"
-message <- "RESPONDA APENAS COM UM TEXTO PURO, SEM FORMATAÇÃO EM MARKDOWN
-Me de uma interpretação do dataset em detalhes, explorando todas as colunas e suas evoluções. Inclua qualquer insight ou anomalia:
-
-Columns:
-{{ column names }}
-
-Data:
-{{ data preview }}
-"
-
-# simulate a dataset output table
-# data_frame <- data.frame(
-#   Column1 = c(1, 2, 3, 4, 5),
-#   Column2 = c("A", "B", "C", "D", "E"),
-#   Column3 = c(TRUE, FALSE, TRUE, FALSE, TRUE)
-# )
-
-## --- PREPARE PAYLOAD ---
-payload <- list(
-  model = model_name,
-  prompt = message,
-  stream = FALSE,
+explicar_autoavaliacao <- function(
+  dados,
+  titulo = "",
+  metodo = "",
+  model_name = Sys.getenv("OLLAMA_MODEL", "qwen2.5vl:7b"),
+  base_url = Sys.getenv("OLLAMA_URL", "http://localhost:11434"),
+  max_rows = 50L,
   temperature = 0,
-  data = jsonlite::toJSON(data_frame, auto_unbox = TRUE)
-)
+  timeout_sec = 120
+) {
+  if (!is.data.frame(dados) || nrow(dados) == 0L) {
+    message("explicar_autoavaliacao: tabela vazia ou inválida; nenhum texto gerado.")
+    return(invisible(NULL))
+  }
 
-column_names <- paste(names(data_frame), collapse = ", ")
-data_preview <- data_frame
-payload$prompt <- gsub("\\{\\{ column names \\}\\}", column_names, payload$prompt)
-payload$prompt <- gsub("\\{\\{ data preview \\}\\}", jsonlite::toJSON(data_preview, auto_unbox = TRUE), payload$prompt)
+  if (!ollama_disponivel(base_url = base_url)) {
+    message("explicar_autoavaliacao: servidor Ollama indisponível em ", base_url, ".")
+    return(invisible(NULL))
+  }
 
-## --- SEND TO OLLAMA ---
-response <- httr::POST(
-  url = base_url,
-  body = jsonlite::toJSON(payload, auto_unbox = TRUE),
-  encode = "json",
-  httr::content_type_json()
-)
+  n_total <- nrow(dados)
+  amostra <- utils::head(dados, max_rows)
+  colunas <- paste(names(amostra), collapse = ", ")
+  dados_json <- as.character(
+    jsonlite::toJSON(amostra, auto_unbox = TRUE, dataframe = "rows", na = "null")
+  )
+  nota_amostra <- if (n_total > max_rows) {
+    paste0("Exibindo as primeiras ", max_rows, " de ", n_total, " linhas.")
+  } else {
+    paste0("Tabela completa com ", n_total, " linhas.")
+  }
 
-## --- PARSE RESPONSE ---
-if (response$status_code == 200) {
-  result <- httr::content(response, "parsed")
-  print(result$response)
-} else {
-  print("Error in the request")
+  prompt <- paste(
+    "Responda em português, em texto puro (sem formatação Markdown), de forma objetiva e técnica.",
+    "Não invente números, tendências ou causas que não estejam nos dados abaixo.",
+    "Elabore uma explicação concisa (1 a 2 parágrafos) abordando:",
+    "1. o que o indicador/método descrito mede e como interpretar as colunas;",
+    "2. os principais resultados, evoluções ou padrões visíveis na tabela (incluindo eventuais lacunas ou valores atípicos).",
+    if (nzchar(titulo)) paste0("\nSeção/Indicador: ", titulo) else "",
+    if (nzchar(metodo)) paste0("Método: ", metodo) else "",
+    paste0("Colunas: ", colunas),
+    nota_amostra,
+    paste0("Dados (JSON): ", dados_json),
+    sep = "\n"
+  )
+
+  payload <- list(
+    model = model_name,
+    prompt = prompt,
+    stream = FALSE,
+    options = list(temperature = temperature)
+  )
+
+  endpoint <- paste0(sub("/+$", "", base_url), "/api/generate")
+
+  tryCatch({
+    response <- httr::POST(
+      url = endpoint,
+      body = jsonlite::toJSON(payload, auto_unbox = TRUE),
+      encode = "json",
+      httr::content_type_json(),
+      httr::timeout(timeout_sec)
+    )
+
+    if (httr::status_code(response) != 200L) {
+      message(
+        "explicar_autoavaliacao: HTTP ", httr::status_code(response),
+        " ao consultar ", endpoint, "."
+      )
+      return(invisible(NULL))
+    }
+
+    parsed <- httr::content(response, as = "parsed", encoding = "UTF-8")
+    texto <- trimws(as.character(parsed$response %||% ""))
+    if (!nzchar(texto)) return(invisible(NULL))
+    texto
+  }, error = function(e) {
+    message("explicar_autoavaliacao: falha na requisição ao Ollama (", conditionMessage(e), ").")
+    invisible(NULL)
+  })
+}
+
+# Compatibilidade caso rlang::`%||%` não esteja anexado no ambiente.
+if (!exists("%||%", mode = "function")) {
+  `%||%` <- function(x, y) if (is.null(x)) y else x
 }
