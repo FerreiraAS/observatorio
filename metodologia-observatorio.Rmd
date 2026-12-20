@@ -171,33 +171,35 @@ A tabela abaixo resume a disponibilidade efetiva de arquivos e caches locais det
 )
 
 if (knitr::is_html_output()) {
-  knitr::kable(
+  .obs_tbl_html <- knitr::kable(
     .obs_inv,
     align = c("l", "l"),
     format = "html",
     booktabs = TRUE,
     caption = paste0("Inventário de dados e caches locais — edição ", .obs_periodo_txt)
-  ) %>%
-    kableExtra::kable_styling(
-      bootstrap_options = c("striped", "hover", "condensed", "responsive"),
-      full_width = TRUE,
-      position = "center"
-    )
+  )
+  kableExtra::kable_styling(
+    .obs_tbl_html,
+    bootstrap_options = c("striped", "hover", "condensed", "responsive"),
+    full_width = TRUE,
+    position = "center"
+  )
 } else if (knitr::is_latex_output()) {
   options(tinytable_print_output = "latex")
-  tinytable::tt(
+  .obs_tbl_tex <- tinytable::tt(
     .obs_inv,
     width = c(0.55, 0.45) * (21 - 3 - 3),
     align = c("l", "l"),
     caption = paste0("Inventário de dados e caches locais — edição ", .obs_periodo_txt)
-  ) %>%
-    tinytable::theme_latex(
-      rowhead = 1,
-      table = FALSE,
-      multipage = TRUE,
-      placement = "H"
-    ) %>%
-    tinytable::style_tt(i = 0, j = 1:2, bold = TRUE)
+  )
+  .obs_tbl_tex <- tinytable::theme_latex(
+    .obs_tbl_tex,
+    rowhead = 1,
+    table = FALSE,
+    multipage = TRUE,
+    placement = "H"
+  )
+  tinytable::style_tt(.obs_tbl_tex, i = 0, j = 1:2, bold = TRUE)
 }
 ```
 
@@ -233,7 +235,7 @@ O mapeamento da produção nos 17 Objetivos de Desenvolvimento Sustentável da A
 
 As tabelas anuais do corpo docente utilizam a função auxiliar `marcar_docente_sem_vinculo()`, que substitui visualmente valores `0` por `-` exclusivamente para docentes sem vínculo ativo no ano correspondente da coluna, mantendo inalteradas as contagens efetivas subjacentes.
 
-Na seção de proposta curricular (item 1.1.2), a periodicidade estimada de oferta das disciplinas é derivada da razão $f = n / m$, em que $n$ representa o número de turmas distintas registradas no período e $m$ corresponde ao total de anos disponíveis no período selecionado (`r if (.obs_m_anos > 0) paste0("nesta edição, $m = ", .obs_m_anos, "$") else "conforme disponibilidade em `Sucupira/`"`): `Semestral` para $1 \le f \le 2$; `Anual` para $1/2 < f \le 1$; `Bienal` para $1/4 < f \le 1/2$; `Trienal` para $1/8 < f \le 1/4$; `Quadrienal` para $f \le 1/8$; e `Variável` para demais valores.
+Na seção de proposta curricular (item 1.1.2), a periodicidade estimada de oferta das disciplinas é derivada da razão $f = n / m$, em que $n$ representa o número de turmas distintas registradas no período e $m$ corresponde ao total de anos disponíveis no período selecionado (`r if (.obs_m_anos > 0) paste0("nesta edição, $m = ", .obs_m_anos, "$") else "conforme disponibilidade em Sucupira/"`): `Semestral` para $1 \le f \le 2$; `Anual` para $1/2 < f \le 1$; `Bienal` para $1/4 < f \le 1/2$; `Trienal` para $1/8 < f \le 1/4$; `Quadrienal` para $f \le 1/8$; e `Variável` para demais valores.
 
 Na análise de coerência dos trabalhos de conclusão de curso (item 2.1.1), os títulos de dissertações e teses agrupados por Linha de Pesquisa são normalizados (conversão para minúsculas, remoção de pontuação, algarismos e *stopwords* em português e inglês via `tm::stopwords()`). Para cada par único de Linhas de Pesquisa, aplica-se a análise de frequência lexical diferencial (*keyness*) implementada no pacote `corpora` (`corpora::keyness()`), calculando-se as estatísticas $G^2$, $\text{LogRatio}$ e $\text{PositiveLRC}$ com intervalo de confiança de 95% ($\alpha = 0{,}05$, $\lambda = 1$, sem ajuste de múltiplos testes), sendo exibidos apenas os termos com evidência estatística não nula.
 
