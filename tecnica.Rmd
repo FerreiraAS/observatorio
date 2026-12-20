@@ -146,12 +146,7 @@ if (dim(produtos)[1] != 0) {
         produtos.id$"Nome do Autor"[!is.na(produtos.id$"Nome do Autor")],
         collapse = "; "
       ),
-      "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "CiteScore" = unique(produtos.detalhes$CiteScore[produtos.detalhes$"ID da Produção" == id]),
-      "SJR" = unique(produtos.detalhes$SJR[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Detalhamento" = metadata$detalhamento[1]
     )
   }
 }
@@ -170,8 +165,6 @@ cat('\n\n<!-- -->\n\n')
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
 create_dt(table, title = "Produções - Apresentação de Trabalho (¹Discente, ²Egresso, ³Docente)")
 cat("**Autoria**: ¹Discente, ²Egresso, ³Docente")
-
-source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 ```
 
 <br>
@@ -260,12 +253,7 @@ if (dim(produtos)[1] != 0) {
         produtos.id$"Nome do Autor"[!is.na(produtos.id$"Nome do Autor")],
         collapse = "; "
       ),
-      "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "CiteScore" = unique(produtos.detalhes$CiteScore[produtos.detalhes$"ID da Produção" == id]),
-      "SJR" = unique(produtos.detalhes$SJR[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Detalhamento" = metadata$detalhamento[1]
     )
   }
 }
@@ -284,8 +272,6 @@ cat('\n\n<!-- -->\n\n')
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
 create_dt(table, title = "Produções - Cartas, Mapas e Similares (¹Discente, ²Egresso, ³Docente)")
 cat("**Autoria**: ¹Discente, ²Egresso, ³Docente")
-
-source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 ```
 
 <br>
@@ -374,12 +360,7 @@ if (dim(produtos)[1] != 0) {
         produtos.id$"Nome do Autor"[!is.na(produtos.id$"Nome do Autor")],
         collapse = "; "
       ),
-      "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "CiteScore" = unique(produtos.detalhes$CiteScore[produtos.detalhes$"ID da Produção" == id]),
-      "SJR" = unique(produtos.detalhes$SJR[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Detalhamento" = metadata$detalhamento[1]
     )
   }
 }
@@ -397,8 +378,6 @@ cat('\n\n<!-- -->\n\n')
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
 create_dt(table, title = "Produções - Curso de Curta Duração (¹Discente, ²Egresso, ³Docente)")
 cat("**Autoria**: ¹Discente, ²Egresso, ³Docente")
-
-source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 ```
 
 <br>
@@ -826,12 +805,7 @@ if (dim(produtos)[1] != 0) {
         produtos.id$"Nome do Autor"[!is.na(produtos.id$"Nome do Autor")],
         collapse = "; "
       ),
-      "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "CiteScore" = unique(produtos.detalhes$CiteScore[produtos.detalhes$"ID da Produção" == id]),
-      "SJR" = unique(produtos.detalhes$SJR[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Detalhamento" = metadata$detalhamento[1]
     )
   }
 }
@@ -849,8 +823,6 @@ cat('\n\n<!-- -->\n\n')
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
 create_dt(table, title = "Produções - Desenvolvimento de Técnica (¹Discente, ²Egresso, ³Docente)")
 cat("**Autoria**: ¹Discente, ²Egresso, ³Docente")
-
-source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 ```
 
 <br>
@@ -1049,12 +1021,7 @@ if (dim(produtos)[1] != 0) {
         produtos.id$"Nome do Autor"[!is.na(produtos.id$"Nome do Autor")],
         collapse = "; "
       ),
-      "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "CiteScore" = unique(produtos.detalhes$CiteScore[produtos.detalhes$"ID da Produção" == id]),
-      "SJR" = unique(produtos.detalhes$SJR[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Detalhamento" = metadata$detalhamento[1]
     )
   }
 }
@@ -1072,8 +1039,6 @@ cat('\n\n<!-- -->\n\n')
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
 create_dt(table, title = "Produções - Manutenção de Obra Artística (¹Discente, ²Egresso, ³Docente)")
 cat("**Autoria**: ¹Discente, ²Egresso, ³Docente")
-
-source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 ```
 
 <br>
@@ -1162,12 +1127,7 @@ if (dim(produtos)[1] != 0) {
         produtos.id$"Nome do Autor"[!is.na(produtos.id$"Nome do Autor")],
         collapse = "; "
       ),
-      "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "CiteScore" = unique(produtos.detalhes$CiteScore[produtos.detalhes$"ID da Produção" == id]),
-      "SJR" = unique(produtos.detalhes$SJR[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Detalhamento" = metadata$detalhamento[1]
     )
   }
 }
@@ -1185,8 +1145,6 @@ cat('\n\n<!-- -->\n\n')
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
 create_dt(table, title = "Produções - Maquete (¹Discente, ²Egresso, ³Docente)")
 cat("**Autoria**: ¹Discente, ²Egresso, ³Docente")
-
-source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 ```
 
 <br>
@@ -1388,12 +1346,7 @@ if (dim(produtos)[1] != 0) {
         produtos.id$"Nome do Autor"[!is.na(produtos.id$"Nome do Autor")],
         collapse = "; "
       ),
-      "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "CiteScore" = unique(produtos.detalhes$CiteScore[produtos.detalhes$"ID da Produção" == id]),
-      "SJR" = unique(produtos.detalhes$SJR[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Detalhamento" = metadata$detalhamento[1]
     )
   }
 }
@@ -1411,8 +1364,6 @@ cat('\n\n<!-- -->\n\n')
 source("Scripts/table-with-buttons.R", local = knitr::knit_global())
 create_dt(table, title = "Produções - Patente (¹Discente, ²Egresso, ³Docente)")
 cat("**Autoria**: ¹Discente, ²Egresso, ³Docente")
-
-source("Scripts/fonte-metricas.R", local = knitr::knit_global())
 ```
 
 <br>
