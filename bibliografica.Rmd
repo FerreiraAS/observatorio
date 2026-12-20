@@ -815,7 +815,8 @@ if (dim(produtos)[1] != 0) {
     metadata <- get_id_metadata(
       id = id,
       subtipo = "OUTRO",
-      produtos.detalhes = produtos.detalhes
+      produtos.detalhes = produtos.detalhes,
+      tipo = "BIBLIOGRÁFICA"
     )
     produtos.list[[i]] <- data.frame(
       "Ano" = produtos.id$"Ano da Produção"[1],
