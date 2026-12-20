@@ -836,7 +836,7 @@ sucupira <- lapply(sucupira, function(x) x[!duplicated(x),])
 sucupira.financiadores <- list()
 for (i in 1:length(sucupira)) {
   sucupira.financiadores[[i]] <- dplyr::left_join(sucupira.df, sucupira[[i]], by = "Identificador do Projeto de Pesquisa", keep = FALSE)
-  # remove rows with NA values inyroduced after left_join 
+  # remove rows with NA values introduced after left_join 
   sucupira.financiadores[[i]] <- sucupira.financiadores[[i]][!is.na(sucupira.financiadores[[i]][, which(names(sucupira.financiadores[[i]]) == "Data Início Financiador")]), ]
 }
 
@@ -4751,7 +4751,7 @@ if (knitr::is_latex_output() && !sjmisc::is_empty(table.cap.aux)) {
     format = ifelse(knitr::is_html_output(), "html", "latex"),
     booktabs = TRUE,
     linesep = "",
-    caption = ifelse(knitr::is_html_output(), "", " Capacidade de captação de recursos - Auxílios recebidos por docentes"),
+    caption = ifelse(knitr::is_html_output(), "", "Capacidade de captação de recursos - Auxílios recebidos por docentes"),
   ) %>%
     kableExtra::kable_styling(
       bootstrap_options = c("basic", "hover", "condensed", "responsive"),
@@ -4890,7 +4890,7 @@ if (knitr::is_latex_output() && !sjmisc::is_empty(table.cap.bolsa)) {
     format = ifelse(knitr::is_html_output(), "html", "latex"),
     booktabs = TRUE,
     linesep = "",
-    caption = ifelse(knitr::is_html_output(), "", " Capacidade de captação de recursos - Bolsas"),
+    caption = ifelse(knitr::is_html_output(), "", "Capacidade de captação de recursos - Bolsas"),
   ) %>%
     kableExtra::kable_styling(
       bootstrap_options = c("basic", "hover", "condensed", "responsive"),
@@ -5039,7 +5039,7 @@ if (knitr::is_latex_output() && !sjmisc::is_empty(table.cap.pq)) {
     format = ifelse(knitr::is_html_output(), "html", "latex"),
     booktabs = TRUE,
     linesep = "",
-    caption = ifelse(knitr::is_html_output(), "", " Capacidade de captação de recursos - Bolsas de Produtividade CNPq"),
+    caption = ifelse(knitr::is_html_output(), "", "Capacidade de captação de recursos - Bolsas de Produtividade CNPq"),
   ) %>%
     kableExtra::kable_styling(
       bootstrap_options = c("basic", "hover", "condensed", "responsive"),
@@ -5108,7 +5108,7 @@ if (dim(financiadores)[1] != 0) {
     financiadores[order(financiadores$Ano, decreasing = TRUE), ]
 }
 
-# filter Ano in quadrienal.vitgente
+# filter Ano in quadrienal.vigente
 financiadores <- financiadores[financiadores$Ano %in% quadrienal.vigente, ]
 
 # drop Abrir
@@ -5285,7 +5285,7 @@ sucupira.perfil.disc$`Sexo Biológico` <- factor(
   )
 )
 
-# reorder levels of Raça/Cor: "Nào declarado" and "Não dispõe da informação" should be the last levels
+# reorder levels of Raça/Cor: "Não declarado" and "Não dispõe da informação" should be the last levels
 sucupira.perfil.disc$`Raça/Cor` <- factor(
   sucupira.perfil.disc$`Raça/Cor`,
   levels = c(
@@ -5406,7 +5406,7 @@ if (nlevels(sucupira.perfil.disc$`Nível Discente`) != 0 && !sjmisc::is_empty(su
       format = ifelse(knitr::is_html_output(), "html", "latex"),
       booktabs = TRUE,
       linesep = "",
-      caption = ifelse(knitr::is_html_output(), "", "Perfil sociodemiográfico dos discentes/egressos por ano"),
+      caption = ifelse(knitr::is_html_output(), "", "Perfil sociodemográfico dos discentes/egressos por ano"),
     ) %>%
       kableExtra::kable_styling(
         bootstrap_options = c("basic", "hover", "condensed", "responsive"),
@@ -6020,7 +6020,7 @@ if (!sjmisc::is_empty(lista.kw)) {
 Se a frequência de uma palavra em um texto for menor do que em outro, o resultado é ajustado para indicar a direção. 
 Tende a favorecer palavras que aparecem muitas vezes.
 
-*LogRatio8*: Compara o risco relativo de duas palavras ou grupos de palavras. É uma forma intuitiva de ver diferenças. 
+*LogRatio*: Compara o risco relativo de duas palavras ou grupos de palavras. É uma forma intuitiva de ver diferenças. 
 É menos afetado por palavras que aparecem raramente, mas pode dar resultados enganosos para essas palavras.
 
 *PositiveLRC*: Uma versão que indica se há evidência de que uma palavra é mais comum em um texto do que em outro. 
@@ -6613,7 +6613,7 @@ metricas_all_ID <- metricas_all[!duplicated(metricas_all$"ID da Produção"),]
 
 metricas_all_ID$Qualis[is.na(metricas_all_ID$Qualis)] <- "Não classificado"
 
-# get only produção in sucupura.df.bib
+# get only produção in sucupira.df.bib
 metricas_all_ID <- metricas_all_ID[metricas_all_ID$`ID da Produção` %in% sucupira.df.bib$`ID da Produção`,]
 
 # if metricas_all_ID$Estrato is empty for this quadrienal.vigente, use latest Qualis
@@ -6643,7 +6643,7 @@ síntese.ano <- síntese.ano %>%
     "Qualis"
   ))
 
-# filter data in quadrineal.vigente
+# filter data in quadrienal.vigente
 síntese.ano <- síntese.ano %>%
   dplyr::filter(
     Ano >= min(quadrienal.vigente) &
@@ -12190,7 +12190,7 @@ síntese.ano <- síntese.ano %>%
     "Acesso aberto"
   ))
 
-# filter data in quadrineal.vigente
+# filter data in quadrienal.vigente
 síntese.ano <- síntese.ano %>%
   dplyr::filter(
     Ano >= min(quadrienal.vigente) &
