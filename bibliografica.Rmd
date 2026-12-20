@@ -147,9 +147,7 @@ if (dim(produtos)[1] != 0) {
         collapse = "; "
       ),
       "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id])
     )
   }
 }
@@ -371,9 +369,7 @@ if (dim(produtos)[1] != 0) {
         collapse = "; "
       ),
       "Detalhamento" = metadata$detalhamento[1],
-      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id]),
-      "Qualis" = unique(produtos.detalhes$Qualis[produtos.detalhes$"ID da Produção" == id]),
-      "Citações" = unique(produtos.detalhes$citations[produtos.detalhes$"ID da Produção" == id])
+      "Altmetric" = unique(produtos.detalhes$altmetric_score[produtos.detalhes$"ID da Produção" == id])
     )
   }
 }
