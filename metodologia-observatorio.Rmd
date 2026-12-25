@@ -1,3 +1,19 @@
+```{r, eval = all(render_document, knitr::is_html_output(), has.avaliacao)}
+cat("## **Metodologia de cálculo e apresentação dos resultados** {#metodologia .tabset}")
+cat('\n\n')
+cat('<hr style="height:2px;border-width:0;color:black;background-color:black">')
+cat('\n\n')
+```
+
+```{r, eval = all(render_document, !knitr::is_html_output(), has.avaliacao)}
+cat("## **Metodologia de cálculo e apresentação dos resultados {#metodologia}")
+cat('\n\n')
+```
+
+```{r, eval = all(render_document, !has.avaliacao)}
+cat('<br>')
+```
+
 ```{r metodologia-obs-setup, echo = FALSE, include = FALSE}
 # Determina período solicitado e anos efetivamente disponíveis em Sucupira/
 .obs_anos_param <- tryCatch({
@@ -128,18 +144,11 @@ if (file.exists(.obs_cache_ingles_path)) {
 .obs_doc_n <- if (exists("docentes.quadrienio")) length(unique(docentes.quadrienio)) else NA_integer_
 ```
 
-```{r metodologia-obs-header, echo = FALSE, results = 'asis'}
-if (knitr::is_latex_output()) {
-  cat("\\section*{Metodologia de cálculo e apresentação dos resultados}\n")
-  cat("\\addcontentsline{toc}{section}{Metodologia de cálculo e apresentação dos resultados}\n\n")
-} else {
-  cat("\n## Metodologia de cálculo e apresentação dos resultados\n\n")
-}
-```
-
 Este capítulo descreve o delineamento metodológico, as fontes de dados, os procedimentos de saneamento, as rotinas automatizadas de coleta em interfaces externas (APIs), os algoritmos de classificação e os critérios de síntese e apresentação adotados pelo **Observatório** para a edição **`r .obs_periodo_txt`** (`r .obs_status_periodo`).
 
-### 1. Delineamento, período e inventário de dados
+<br>
+
+## 1. Delineamento, período e inventário de dados
 
 O relatório adota uma arquitetura reproduzível orientada a arquivos locais, na qual os anos analisados são identificados automaticamente pelo script `Scripts/years-sucupira.R` mediante varredura do diretório `Sucupira/`. São consideradas apenas subpastas nomeadas com quatro dígitos que contenham ao menos uma planilha no formato `.xlsx`, restringindo-se a janela de apresentação ao período definido nos parâmetros de compilação (`params$quadrienal.vigente`).
 
@@ -206,7 +215,9 @@ if (knitr::is_html_output()) {
 
 As interfaces externas (APIs) integradas abrangem ORCID (posições convidadas, afiliações, serviços e comitês editoriais), Europe PMC, Crossref, Unpaywall, Elsevier/Scopus e Altmetric. Credenciais são lidas exclusivamente via variáveis de ambiente (`Sys.getenv()`), sem armazenamento em código-fonte. Na presente execução: `r paste(.obs_apis_status, collapse = "; ")`.`r if (!is.na(.obs_doc_n)) paste0(" Para o período selecionado, foram contabilizados ", .obs_doc_n, " docente(s) permanente(s) único(s).") else ""`
 
-### 2. Saneamento, padronização e deduplicação
+<br>
+
+## 2. Saneamento, padronização e deduplicação
 
 Com o objetivo de evitar dupla contagem e inconsistências decorrentes da consolidação multianual, cada produção científica é indexada e contabilizada uma única vez por seu `ID da Produção`, independentemente do número de autores, da presença em múltiplas abas ou de pequenas variações tipográficas de título.
 
@@ -214,7 +225,9 @@ Os identificadores digitais de objeto (*Digital Object Identifiers*, DOI) passam
 
 Os resultados intermediários obtidos de APIs externas são armazenados em disco no diretório `cache/` (arquivos `.rds` e cache do `knitr`), minimizando requisições repetidas, protegendo contra instabilidades de rede e assegurando consistência entre compilações sucessivas.
 
-### 3. Métricas de periódicos, citações, acesso aberto e atenção altmétrica
+<br>
+
+## 3. Métricas de periódicos, citações, acesso aberto e atenção altmétrica
 
 A caracterização bibliométrica e de visibilidade da produção articula quatro fontes complementares:
 
@@ -223,7 +236,9 @@ A caracterização bibliométrica e de visibilidade da produção articula quatr
 - **Acesso aberto e citações (`Scripts/crossref-from-dois.R`):** o status de acesso aberto (`is_oa`) é recuperado por DOI junto à API do **Unpaywall** (`roadoi::oadoi_fetch`, mediante o e-mail informado em `OPEN_ACCESS_EMAIL`), enquanto a contagem de citações (`citations`) é consultada na API da **Crossref** (`rcrossref::cr_citation_count`, com chave opcional `CROSSREF_API_KEY`).
 - **Altmetric (`Scripts/altmetric-from-dois.R`):** consultado por DOI em `https://api.altmetric.com/v1/doi/<DOI>` (com `ALTMETRIC_API_KEY`, quando configurada). O *Altmetric Attention Score* é convertido para número inteiro mediante arredondamento para cima (`ceiling()`), preservando-se os desdobramentos por canal (redes sociais, notícias, Wikipédia, políticas públicas, diretrizes, patentes, vídeos, podcasts e leitores no Mendeley). Campos de contagem retornados vazios pela API para um DOI encontrado são convertidos em `0`; por sua vez, a ausência de DOI ou de registro na base externa permanece como dado ausente (`NA`), sem imputação.
 
-### 4. Classificação automatizada nos Objetivos de Desenvolvimento Sustentável (ODS)
+<br>
+
+## 4. Classificação automatizada nos Objetivos de Desenvolvimento Sustentável (ODS)
 
 O mapeamento da produção nos 17 Objetivos de Desenvolvimento Sustentável da Agenda 2030 segue um *pipeline* sequencial de quatro estágios:
 
@@ -232,7 +247,9 @@ O mapeamento da produção nos 17 Objetivos de Desenvolvimento Sustentável da A
 3. **Detecção de idioma e tradução (`Scripts/classificar-ods.R`):** cada texto único é avaliado localmente quanto à escrita em língua inglesa (`Scripts/idioma-ods.js` via `osascript` no macOS ou pacote `cld3` como alternativa). Textos classificados em outros idiomas são traduzidos para o inglês em lotes de 10 por meio do Google Cloud Translation (`googleLanguageR::gl_translate`, autenticado por `GL_AUTH` ou `GOOGLE_APPLICATION_CREDENTIALS`). As traduções são gravadas incrementalmente em `cache/ods-ingles.rds`, permitindo retomada sem perda de lotes já processados.
 4. **Classificação e interpretação de status (`text2sdg`):** os textos em inglês são submetidos à função `text2sdg::detect_sdg(..., synthetic = "equal")` (estratégia *Ensemble equal*). Como uma única obra pode alinhar-se a múltiplos ODS, gráficos de distribuição (rosca e barras) contabilizam associações *produção–ODS*, ao passo que os indicadores de cobertura contabilizam cada `ID da Produção` uma única vez. Produções sem ODS atribuído recebem rótulos explícitos de rastreabilidade: *Nenhum ODS identificado* (texto analisado sem correspondência), *Tradução pendente* (texto não inglês aguardando credencial ou execução da API de tradução), *Consulta pendente* e *Falha na consulta* (DOI ainda não consultado ou erro de comunicação) e *Resumo indisponível* / *Título indisponível* (ausência de texto analisável na origem).
 
-### 5. Regras de apresentação, sínteses estatísticas e análise textual
+<br>
+
+## 5. Regras de apresentação, sínteses estatísticas e análise textual
 
 As tabelas anuais do corpo docente utilizam a função auxiliar `marcar_docente_sem_vinculo()`, que substitui visualmente valores `0` por `-` exclusivamente para docentes sem vínculo ativo no ano correspondente da coluna, mantendo inalteradas as contagens efetivas subjacentes.
 
@@ -240,7 +257,9 @@ Na seção de proposta curricular (item 1.1.2), a periodicidade estimada de ofer
 
 Na análise de coerência dos trabalhos de conclusão de curso (item 2.1.1), os títulos de dissertações e teses agrupados por Linha de Pesquisa são normalizados (conversão para minúsculas, remoção de pontuação, algarismos e *stopwords* em português e inglês via `tm::stopwords()`). Para cada par único de Linhas de Pesquisa, aplica-se a análise de frequência lexical diferencial (*keyness*) implementada no pacote `corpora` (`corpora::keyness()`), calculando-se as estatísticas $G^2$, $\text{LogRatio}$ e $\text{PositiveLRC}$ com intervalo de confiança de 95% ($\alpha = 0{,}05$, $\lambda = 1$, sem ajuste de múltiplos testes), sendo exibidos apenas os termos com evidência estatística não nula.
 
-### 6. Reprodutibilidade computacional e compilação
+<br>
+
+## 6. Reprodutibilidade computacional e compilação
 
 O relatório é gerado em ambiente **R Markdown** a partir de uma única base de código capaz de produzir simultaneamente duas saídas: versão **HTML interativa** (com tabelas pesquisáveis e exportáveis via `DT`, `gt`, `gtsummary` e `kableExtra`, além de gráficos dinâmicos) e versão **PDF** diagramada via **XeLaTeX** (com tabelas estáticas em `tinytable` e `kableExtra`, notas de fonte padronizadas e alternância controlada entre orientação paisagem via `\blandscape`/`\elandscape` e retrato neste apêndice).
 

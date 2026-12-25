@@ -13,7 +13,7 @@
 
 <title>Início</title>
 
-<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/header-attrs-2.33/header-attrs.js"></script>
 <script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link href="site_libs/bootstrap-3.3.5/css/flatly.min.css" rel="stylesheet" />
@@ -29,6 +29,7 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
+<link href="site_libs/jqueryui-1.13.2/jquery-ui.min.css" rel="stylesheet" />
 <script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
@@ -341,7 +342,9 @@ div.tocify {
 <div class="navbar navbar-default  navbar-fixed-top" role="navigation">
   <div class="container">
     <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse"
+              data-target="#navbar" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false"
+              aria-label="Toggle navigation">
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
@@ -363,7 +366,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="programa.html">-Programa-</a>
     </li>
@@ -429,7 +432,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="pessoas.html">-Pessoas-</a>
     </li>
@@ -471,7 +474,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="repositorio.html">-Teses e dissertações-</a>
     </li>
@@ -492,7 +495,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="bibliografica.html">-Bibliográfica-</a>
     </li>
@@ -525,7 +528,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="tecnica.html">-Técnica-</a>
     </li>
@@ -585,7 +588,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="destaques.html">-Destaques-</a>
     </li>
@@ -621,7 +624,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="impactos.html">-Impactos-</a>
     </li>
@@ -648,7 +651,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="ods.html">-ODS-</a>
     </li>
@@ -717,7 +720,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="autoavaliacao-2025-2028.html">2025-2028</a>
     </li>
@@ -741,7 +744,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="consolidado.pdf">
         <span class="fa fa-file-pdf"></span>
@@ -796,7 +799,7 @@ div.tocify {
      
     <span class="caret"></span>
   </a>
-  <ul class="dropdown-menu" role="menu">
+  <ul class="dropdown-menu">
     <li>
       <a href="mailto:secretaria@example.org">
         <span class="fa fa-envelope"></span>
@@ -977,14 +980,14 @@ class="section level2">
 ─ Session info ─────────────────────────────────────────────────────
  setting  value
  version  R version 4.6.1 (2026-06-24)
- os       macOS Tahoe 26.7.5
+ os       macOS Tahoe 26.7.6
  system   aarch64, darwin23
  ui       X11
  language (EN)
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
- tz       America/Sao_Paulo
- date     2026-12-20
+ tz       Europe/Lisbon
+ date     2026-12-25
  pandoc   3.10 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)
  quarto   1.10.19 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto
 
@@ -993,6 +996,7 @@ class="section level2">
  abind              1.4-8    2024-09-12 [1] CRAN (R 4.6.0)
  alluvial         * 0.1-2    2016-09-09 [1] CRAN (R 4.6.0)
  anytime          * 0.3.13   2026-04-14 [1] CRAN (R 4.6.0)
+ arrow              26.0.1.1 2026-11-21 [1] CRAN (R 4.6.1)
  askpass            1.2.1    2024-10-04 [1] CRAN (R 4.6.0)
  assertthat         0.2.1    2019-03-21 [1] CRAN (R 4.6.0)
  audio              0.1-13   2026-12-09 [1] CRAN (R 4.6.2)
@@ -1026,12 +1030,15 @@ class="section level2">
  data.table         1.18.6.1 2026-08-24 [1] CRAN (R 4.6.1)
  data.tree        * 1.2.0    2025-08-25 [1] CRAN (R 4.6.0)
  DBI              * 1.4.0    2026-11-30 [1] CRAN (R 4.6.1)
+ dbplyr             2.6.1    2026-12-15 [1] CRAN (R 4.6.2)
  deldir             2.0-4    2024-02-28 [1] CRAN (R 4.6.0)
  desc               1.4.3    2023-12-10 [1] CRAN (R 4.6.0)
  details          * 0.4.0    2025-02-09 [1] CRAN (R 4.6.0)
  digest             0.6.39   2025-11-19 [1] CRAN (R 4.6.0)
  dplyr            * 1.2.1    2026-04-03 [1] CRAN (R 4.6.0)
  DT               * 0.34.0   2025-09-02 [1] CRAN (R 4.6.0)
+ duckdb             2.0.1    2026-11-23 [1] CRAN (R 4.6.1)
+ duckspatial        1.4.0    2026-11-16 [1] CRAN (R 4.6.1)
  e1071              1.7-17   2025-12-18 [1] CRAN (R 4.6.0)
  evaluate         * 1.0.5    2025-08-27 [1] CRAN (R 4.6.0)
  extrafont        * 0.20     2025-09-24 [1] CRAN (R 4.6.0)
@@ -1072,14 +1079,15 @@ class="section level2">
  httpcode           0.3.0    2020-04-10 [1] CRAN (R 4.6.0)
  httpuv           * 1.6.17   2026-03-18 [1] CRAN (R 4.6.0)
  httr             * 1.4.9    2026-09-01 [1] CRAN (R 4.6.1)
+ httr2              1.3.0    2026-07-13 [1] CRAN (R 4.6.1)
  igraph           * 2.3.4    2026-09-30 [1] CRAN (R 4.6.1)
  insight            1.8.0    2026-12-16 [1] CRAN (R 4.6.2)
  janitor          * 2.2.1    2024-12-22 [1] CRAN (R 4.6.0)
  jquerylib          0.1.4    2021-04-26 [1] CRAN (R 4.6.0)
- jsonlite           2.0.0    2025-03-27 [1] CRAN (R 4.6.0)
+ jsonlite           2.1.0    2026-12-22 [1] CRAN (R 4.6.2)
  kableExtra       * 1.4.1    2026-07-08 [1] CRAN (R 4.6.1)
  KernSmooth         2.23-27  2026-08-12 [1] CRAN (R 4.6.1)
- knitr            * 1.52     2026-09-06 [1] CRAN (R 4.6.1)
+ knitr            * 1.53     2026-12-23 [1] CRAN (R 4.6.1)
  later              1.4.8    2026-03-05 [1] CRAN (R 4.6.0)
  lattice          * 0.23-1   2026-08-12 [1] CRAN (R 4.6.1)
  lemon            * 0.5.2    2025-09-04 [1] CRAN (R 4.6.0)
@@ -1123,7 +1131,7 @@ class="section level2">
  readtext         * 0.92.1   2025-07-27 [1] CRAN (R 4.6.0)
  readxl           * 1.6.0    2026-10-17 [1] CRAN (R 4.6.1)
  rlang              1.3.0    2026-07-05 [1] CRAN (R 4.6.1)
- rmarkdown        * 2.32     2026-09-01 [1] CRAN (R 4.6.1)
+ rmarkdown        * 2.33     2026-12-22 [1] CRAN (R 4.6.2)
  Rmisc            * 1.5.1    2022-05-02 [1] CRAN (R 4.6.0)
  roadoi           * 0.7.3    2024-09-26 [1] CRAN (R 4.6.0)
  rorcid           * 0.7.0    2021-01-20 [1] CRAN (R 4.6.0)
@@ -1139,10 +1147,10 @@ class="section level2">
  selectr            0.8-1    2026-11-26 [1] CRAN (R 4.6.1)
  sessioninfo      * 1.2.4    2026-06-04 [1] CRAN (R 4.6.0)
  sf               * 1.1-4    2026-12-03 [1] CRAN (R 4.6.1)
- shiny              1.16.0   2026-12-10 [1] CRAN (R 4.6.2)
+ shiny              1.16.1   2026-12-16 [1] CRAN (R 4.6.2)
  sjlabelled         1.2.0    2022-04-10 [1] CRAN (R 4.6.0)
  sjmisc           * 2.8.11   2025-07-30 [1] CRAN (R 4.6.0)
- slam               0.1-57   2026-12-08 [1] CRAN (R 4.6.2)
+ slam               0.1-58   2026-12-22 [1] CRAN (R 4.6.2)
  sm               * 2.2-6.0  2024-02-17 [1] CRAN (R 4.6.0)
  snakecase          0.11.1   2023-08-27 [1] CRAN (R 4.6.0)
  sp               * 2.2-4    2026-10-11 [1] CRAN (R 4.6.1)
@@ -1159,7 +1167,7 @@ class="section level2">
  stringr          * 1.6.0    2025-11-04 [1] CRAN (R 4.6.0)
  svglite            2.3.0    2026-12-10 [1] CRAN (R 4.6.2)
  systemfonts        1.3.6    2026-12-10 [1] CRAN (R 4.6.2)
- tau              * 0.0-29   2026-07-13 [1] CRAN (R 4.6.1)
+ tau              * 0.0-30   2026-12-22 [1] CRAN (R 4.6.2)
  tensor             1.5.1    2025-06-17 [1] CRAN (R 4.6.0)
  terra            * 1.9-67   2026-12-17 [1] CRAN (R 4.6.2)
  text2sdg         * 1.1.2    2025-09-08 [1] CRAN (R 4.6.0)
@@ -1170,12 +1178,12 @@ class="section level2">
  tidyselect         1.2.1    2024-03-11 [1] CRAN (R 4.6.0)
  tidyverse        * 2.0.0    2023-02-22 [1] CRAN (R 4.6.0)
  timechange         0.4.0    2026-01-29 [1] CRAN (R 4.6.0)
- tinytable        * 0.19.0   2026-09-16 [1] CRAN (R 4.6.1)
+ tinytable        * 0.20.0   2026-12-19 [1] CRAN (R 4.6.2)
  tinytex          * 0.62     2026-11-25 [1] CRAN (R 4.6.1)
- tm               * 0.7-20   2026-09-30 [1] CRAN (R 4.6.2)
+ tm               * 0.7-21   2026-12-23 [1] CRAN (R 4.6.2)
  tweenr             2.0.3    2024-02-26 [1] CRAN (R 4.6.0)
  tzdb               0.5.0    2025-03-15 [1] CRAN (R 4.6.0)
- units            * 1.1-1    2026-12-16 [1] CRAN (R 4.6.2)
+ units            * 1.1-2    2026-12-23 [1] CRAN (R 4.6.2)
  uuid             * 1.2-2    2026-01-23 [1] CRAN (R 4.6.0)
  vctrs              0.7.4    2026-12-10 [1] CRAN (R 4.6.2)
  vioplot          * 0.5.1    2025-02-23 [1] CRAN (R 4.6.0)
@@ -1209,7 +1217,7 @@ class="section level2">
 <br>
 
 <div style="text-align: center; vertical-align: baseline">
-  <p>Copyright &copy; 2021-<script type="text/javascript">document.write( new Date().getFullYear() );</script> Arthur de Sá Ferreira, DSc. Todos os direitos reservados. Última atualização em <time datetime="2026-12-20">20/12/2026</time>.</p></div>
+  <p>Copyright &copy; 2021-<script type="text/javascript">document.write( new Date().getFullYear() );</script> Arthur de Sá Ferreira, DSc. Todos os direitos reservados. Última atualização em <time datetime="2026-12-25">25/12/2026</time>.</p></div>
 
 <div style="text-align: center; vertical-align: baseline;">
   <p><b>Observatório</b> por <a id="cy-effective-orcid-url" class="underline" href="https://orcid.org/0000-0001-7014-2002" target="orcid.widget" rel="me noopener noreferrer" style="vertical-align: baseline;"> <img src="https://orcid.org/sites/default/files/images/orcid_16x16.png" style="width: 1em; margin-inline-start: 0.5em" alt="ORCID iD icon"/> Arthur de Sá Ferreira</a> está licenciado sob <a rel="license" data-spdx="Apache-2.0" href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a></p>
